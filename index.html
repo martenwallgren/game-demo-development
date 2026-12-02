@@ -168,7 +168,7 @@ function stepCar(c, inp, dt, world){
     c.boostBlend=clamp((c.boostBlend||0)+(boostTarget?dt/0.65:-dt/0.45),0,1);
     var boostEase=c.boostBlend*c.boostBlend*(3-2*c.boostBlend);
     c.driftSpeedBlend=(c.driftSpeedBlend||0)+(driftSpeed-(c.driftSpeedBlend||0))*(1-Math.exp(-5*dt));
-    var top = MAXV*(c.isBot?c.skill*c.rubber:1) + Math.max(c.driftSpeedBlend,18*boostEase);
+    var top = MAXV*(c.isBot?c.skill:1)*(1+(c.catchup||0)) + Math.max(c.driftSpeedBlend,18*boostEase);
     var target = inp.brake ? 10 : top;
     c.v += (target-c.v)*(3.4+2.1*boostEase)*dt;
     var sf = clamp(c.v/20,0,1), rate;
@@ -220,8 +220,7 @@ function botInput(c, world){
   var t=P[(c.idx+14)%N], n=NR[(c.idx+14)%N];
   var dx=t.x+n.x*c.off-c.x, dz=t.z+n.z*c.off-c.z;
   var diff=wrapA(Math.atan2(dx,dz)-c.h);
-  var gap = world.player.prog-c.prog;
-  c.rubber = gap>60?1.10:(gap<-60?0.97:1);
+
   var fire=null;
   if (c.item){ c.fireT-=1/60; if (c.fireT<=0){
     if (c.item==='BOOST') fire=0; else for (var k=0;k<world.cars.length;k++){ var o=world.cars[k]; if(o===c) continue; var ox=o.x-c.x, oz=o.z-c.z, d=Math.sqrt(ox*ox+oz*oz); if(d<70 && Math.abs(wrapA(Math.atan2(ox,oz)-c.h))<0.12){ fire=0; break; } }
@@ -230,6 +229,8 @@ function botInput(c, world){
 }
 function stepWorld(world, pinp, dt){
   var cs=world.cars, i, j;
+  // Mild symmetric catch-up based on the next racer ahead, not the leader.
+  for(i=0;i<cs.length;i++){var c=cs[i],gap=Infinity;for(j=0;j<cs.length;j++){var d=cs[j].prog-c.prog;if(d>0&&d<gap)gap=d;}var target=Number.isFinite(gap)?0.065*clamp((gap-8)/32,0,1):0;c.catchup=(c.catchup||0)+(target-(c.catchup||0))*(1-Math.exp(-1.5*dt));}
   for (i=0;i<cs.length;i++) stepCar(cs[i], cs[i].isBot?botInput(cs[i],world):pinp, dt, world);
   for (i=0;i<cs.length;i++) for (j=i+1;j<cs.length;j++){
     var a=cs[i], b=cs[j], dx=b.x-a.x, dz=b.z-a.z, d=Math.sqrt(dx*dx+dz*dz);
@@ -633,7 +634,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v98 – SMARTER RIVALS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v99 – SOFT CATCH-UP'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
