@@ -34,11 +34,13 @@
   #share { margin-bottom:8px; background:#3a352f !important; font-size:15px !important; } #go, #goOnline, #share { width:100%; border:0; border-radius:12px; padding:14px; font-size:18px; font-weight:900; background:#d8322a; color:#fff; }
   #goOnline { background:#2a9d8f; } #goOnline:disabled { opacity:.4; } #net { font-size:13px; margin:12px 0 6px; }
   .opt { width:100%; border:0; border-radius:12px; padding:11px; margin-bottom:8px; font-size:15px; font-weight:900; background:#3a352f; color:#fff; }
-  .startlights { display:flex; gap:12px; padding:14px; border-radius:20px; background:#202329; border:3px solid #565b62; box-shadow:0 6px 20px #0006; }
-  .startlights span { width:clamp(34px,10vw,62px); aspect-ratio:1; border-radius:50%; background:#41454a; border:3px solid #111; }
+  #startNumber { position:absolute; left:50%; top:43%; transform:translate(-50%,-50%); font-size:clamp(72px,18vh,160px); line-height:1; font-style:italic; color:#ffc83d; -webkit-text-stroke:3px white; text-shadow:4px 5px 0 #755018,0 6px 12px #0005; }
+  .startlights { position:absolute; right:16%; top:15%; display:flex; gap:5px; padding:7px; border-radius:12px; background:#202329; border:3px solid #565b62; box-shadow:0 6px 20px #0006; }
+  .startlights span { width:clamp(16px,3.2vw,40px); aspect-ratio:1; border-radius:50%; background:#41454a; border:3px solid #111; }
   #count[data-light='red'] span:nth-child(1){background:#ff3030;box-shadow:0 0 20px #ff3030;}
   #count[data-light='yellow'] span:nth-child(2){background:#ffd52a;box-shadow:0 0 20px #ffd52a;}
   #count[data-light='green'] span:nth-child(3){background:#36f46a;box-shadow:0 0 20px #36f46a;}
+  @media (orientation:portrait){ .startlights { right:8%; top:16%; } .startlights span { width:clamp(18px,5vw,32px); } #startNumber { font-size:clamp(72px,22vw,140px); } }
   #count { z-index:8; position:fixed; inset:0; display:none; align-items:center; justify-content:center; font-size:110px; font-weight:900; color:#1d1a17; text-shadow:0 4px 0 #f4ead6; pointer-events:none; }
   @media (orientation:portrait) { #rot { display:block; } }
   #rot { display:none; color:#ffb347; font-weight:700; }
@@ -57,7 +59,7 @@
 <div id="joyBase"></div><div id="joyKnob"></div>
 <div id="item" class="btn">PRYL</div>
 <div id="drift" class="btn">DRIFT</div>
-<div id="count"><div class="startlights"><span></span><span></span><span></span></div></div>
+<div id="count"><div id="startNumber">3</div><div class="startlights"><span></span><span></span><span></span></div></div>
 <div id="overlay"><div id="card">
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
   <p id="msg">Kördemo: en bana, tre varv, fem bottar.</p>
@@ -434,7 +436,7 @@ function startRace(onl, id){
   online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
-  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
+  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; document.getElementById('startNumber').textContent='3'; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
@@ -533,7 +535,7 @@ var NONE={steer:0,brake:true,drift:false,fire:null};
 function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
-  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>1.5?'red':countT>0?'yellow':'green'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0) state='race'; }
+  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>1.5?'red':countT>0?'yellow':'green'; document.getElementById('startNumber').textContent=countT>0?Math.ceil(countT):'KÖR!'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0) state='race'; }
   if (state==='race'||state==='done'){
     if (countT>-0.6){ countT-=dt; if(countT<=-0.6) elCount.style.display='none'; }
     readInput(); acc+=dt;
@@ -589,7 +591,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v41 – START LIGHTS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v42 – RACE START HUD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
