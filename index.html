@@ -60,7 +60,7 @@
     <li><b>Vänster tumme:</b> styr. Dra bakåt för broms. Gasen är automatisk.</li>
     <li><b>DRIFT:</b> tryck för ett litet hopp och håll inne. Vicka joysticken vänster/höger för att ladda boost. Släpp för fartökning.</li>
     <li><b>PRYL:</b> tryck så följer skottet vägen framåt. Håll inne för backspegel, dra för att sikta åt sidan eller bakåt.</li>
-    <li><b>Tilt:</b> bilen följer vägen själv och håller sin fil. Vrid telefonen för att flytta den åt sidan. Tryck till vänster för broms.</li>
+    <li><b>Tilt:</b> håll mobilen neutralt vid start. Vrid den som en ratt för att styra bilen. Tryck till vänster för broms.</li>
     <li>Tangentbord: pilar, mellanslag, E.</li>
   </ul>
   <p id="rot">Vrid telefonen till liggande läge.</p>
@@ -378,17 +378,19 @@ ib.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=n
 ib.addEventListener('pointercancel',function(){ iid=null; aimAng=null; });
 window.addEventListener('keydown',function(e){ keys[e.code]=true; if(e.code==='KeyE'||e.code==='Enter') inp.fire=0; if(e.code==='Space'||e.code.indexOf('Arrow')===0) e.preventDefault(); });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
-var tiltMode=0, tiltSteer=0, ctl=document.getElementById('ctl');
+var tiltMode=0, tiltSteer=0, tiltZero=null, tiltAngle=null, ctl=document.getElementById('ctl');
 function onTilt(e){
   if (e.beta===null||e.beta===undefined) return;
   var a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0), raw;
   if (a===90) raw=e.beta; else if (a===270||a===-90) raw=-e.beta; else raw=e.gamma||0;
+  if(tiltZero===null||tiltAngle!==a){tiltZero=raw;tiltAngle=a;tiltSteer=0;}
+  raw=((raw-tiltZero+540)%360)-180;
   if (tiltMode===2) raw=-raw;
-  var d=Math.abs(raw)<8?0:raw-(raw>0?8:-8), x=clamp(d/36,-1,1), tgt=(x<0?-1:1)*Math.pow(Math.abs(x),1.4); tiltSteer+=(tgt-tiltSteer)*0.35;
+  var d=Math.abs(raw)<3?0:raw-(raw>0?3:-3), x=clamp(d/32,-1,1), tgt=(x<0?-1:1)*Math.pow(Math.abs(x),1.45); tiltSteer+=(tgt-tiltSteer)*0.35;
 }
 ctl.addEventListener('click',function(){
   var next=(tiltMode+1)%3, D=window.DeviceOrientationEvent;
-  function apply(){ tiltMode=next; ctl.textContent='Styrning: '+['tumme','tilt','tilt (omvänd)'][tiltMode]; }
+  function apply(){ tiltMode=next; tiltZero=null; tiltSteer=0; ctl.textContent='Styrning: '+['tumme','tilt','tilt (omvänd)'][tiltMode]; }
   if (next!==1){ apply(); return; }
   if (!D){ ctl.textContent='Tilt stöds inte i den här webbläsaren'; return; }
   var start=function(){ window.addEventListener('deviceorientation',onTilt); apply(); };
@@ -400,8 +402,7 @@ var tiltLane=0;
 function roadAssist(c,lane){ var j=(c.idx+12)%N, dx=P[j].x+NR[j].x*lane-c.x, dz=P[j].z+NR[j].z*lane-c.z; return clamp(-wrapA(Math.atan2(dx,dz)-c.h)*2.4,-1,1); }
 function readInput(){
   var ks=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
-  if (tiltMode) tiltLane=clamp(tiltLane+tiltSteer*0.22,-(HW-1.5),HW-1.5);
-  inp.steer=ks||(tiltMode?roadAssist(world.player,tiltLane):tSteer); inp.brake=(tiltMode?jid!==null:tBrake)||!!(keys.ArrowDown||keys.KeyS); inp.drift=tDrift||!!keys.Space;
+  inp.steer=ks||(tiltMode?tiltSteer:tSteer); inp.brake=(tiltMode?jid!==null:tBrake)||!!(keys.ArrowDown||keys.KeyS); inp.drift=tDrift||!!keys.Space;
 }
 
 // ---------- game loop ----------
@@ -416,7 +417,7 @@ function startRace(onl, id){
   online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
-  world=newWorld(onl,slot,cnt); tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; ov.style.display='none'; elCount.style.display='flex';
+  world=newWorld(onl,slot,cnt); tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
@@ -568,7 +569,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v25 – HOP STEERING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v26 – MOTION STEERING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
