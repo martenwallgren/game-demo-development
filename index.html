@@ -106,8 +106,8 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI; return a; }
 
 // ---------- track (pure data, shared by sim and renderer) ----------
-var N = 900, HW = 18, LAPS = 3;
-var ctrl = [[0,10,0],[90,10,0],[150,10,0],[210,10,-35],[245,10,-115],[215,10,-195],[130,10,-230],[65,10,-260],[45,10,-330],[85,10,-400],[160,10,-430],[220,10,-480],[205,10,-560],[130,10,-610],[35,10,-600],[-45,10,-550],[-95,10,-470],[-145,10,-390],[-130,10,-280],[-180,10,-230],[-230,10,-155],[-220,10,-70],[-150,10,-10],[-70,10,0]]
+var N = 600, HW = 18, LAPS = 3;
+var ctrl = [[0,10,0],[90,10,0],[150,10,0],[210,10,-35],[245,10,-115],[215,10,-195],[130,10,-230],[65,10,-245],[5,10,-295],[-65,10,-310],[-130,10,-280],[-180,10,-230],[-230,10,-155],[-220,10,-70],[-150,10,-10],[-70,10,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
@@ -255,7 +255,7 @@ function newWorld(onl, slot, cnt){
   var w={cars:[],shots:[],mines:[],boxes:[],time:0,fired:null,mined:null,minehit:null};
   if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=4; c0.prog=4; c0.x=P[4].x+NR[4].x*la; c0.z=P[4].z+NR[4].z*la; c0.y=roadY(4,la); w.cars.push(c0); } else for (var k=0;k<6;k++) w.cars.push(makeCar(k,k>0));
   w.player=w.cars[0];
-  [90,240,390,540,690,820].forEach(function(ix){ [-5,0,5].forEach(function(l){ w.boxes.push({x:P[ix].x+NR[ix].x*l,z:P[ix].z+NR[ix].z*l,y:roadY(ix,l),t:0}); }); });
+  [90,240,390,530].forEach(function(ix){ [-5,0,5].forEach(function(l){ w.boxes.push({x:P[ix].x+NR[ix].x*l,z:P[ix].z+NR[ix].z*l,y:roadY(ix,l),t:0}); }); });
   return w;
 }
 
@@ -616,7 +616,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v73 – EXTENDED DRIFT CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v74 – RESTORED CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
