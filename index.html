@@ -371,11 +371,11 @@ function emitDriftFX(m,c,dt){
   var color=boosted?(c.boostColor||0xffa53a):driftColor(c);
   m.updateMatrixWorld(true);
   for(var side=-1;side<=1;side+=2){
-    if(Math.random()>Math.min(1,dt*(boosted?90:48)))continue;
-    for(var kind=0;kind<(boosted?3:2);kind++){
+    if(Math.random()>Math.min(1,dt*(boosted?42:30)))continue;
+    for(var kind=0;kind<2;kind++){
       var p=fxPool[fxCursor++%fxPool.length],spark=kind===1;
       fxPos.set(side*1.38,0.35,-1.4-(boosted?kind*0.8:0));m.userData.tilt.localToWorld(fxPos);
-      p.m.position.copy(fxPos);p.life=p.max=spark?0.25:boosted?1.8:0.85;
+      p.m.position.copy(fxPos);p.life=p.max=spark?0.25:boosted?1.35:0.65;
       p.spark=spark;p.boosted=boosted;
       p.vx=(Math.random()-0.5)*3-Math.sin(c.h)*(boosted?10:3);
       p.vz=(Math.random()-0.5)*3-Math.cos(c.h)*(boosted?10:3);p.vy=spark?2+Math.random()*4:boosted?0.8:1.6;
@@ -388,8 +388,8 @@ function updateDriftFX(dt){
     var p=fxPool[i]; if(p.life<=0) continue;
     p.life-=dt; if(p.life<=0||state!=='race'){p.life=0;p.m.visible=false;continue;}
     p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
-    var f=p.life/p.max; p.m.material.opacity=f*(p.spark?1:p.boosted?0.9:0.75);
-    p.m.scale.setScalar(p.spark?0.55*f:p.boosted?2.3+4*(1-f):1.5+3*(1-f));
+    var f=p.life/p.max; p.m.material.opacity=f*(p.spark?1:p.boosted?0.65:0.55);
+    p.m.scale.setScalar(p.spark?0.55*f:p.boosted?1.8+2.5*(1-f):1.2+2*(1-f));
   }
 }
 var boxGeo=new THREE.BoxGeometry(2.2,2.2,2.2), boxMat=new THREE.MeshPhongMaterial({color:0x2a9d8f,shininess:120,specular:0xffffff}), boxMeshes=[];
@@ -629,7 +629,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v83 – WHITE ORANGE BLUE DRIFT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v84 – LIGHTER DRIFT SMOKE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
