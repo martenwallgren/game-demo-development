@@ -51,7 +51,7 @@
 <body>
 <div id="rotateGate"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid mobilen till liggande läge</div></div>
 <div id="hud">
-  <div class="chip"><small>PLATS</small><span id="pos">1/6</span></div>
+  <div class="chip"><small>PLATS</small><span id="pos">1/11</span></div>
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
   <div class="chip" id="quit" style="pointer-events:auto">✕ Avsluta</div>
 </div>
@@ -65,7 +65,7 @@
 <div id="count"><div id="startNumber">3</div><div class="startlights"><span></span><span></span><span></span></div></div>
 <div id="overlay"><div id="card">
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
-  <p id="msg">Kördemo: en bana, tre varv, fem bottar.</p>
+  <p id="msg">Kördemo: en bana, tre varv, tio bottar.</p>
   <button id="ctl">Styrning: tumme</button>
   <button id="go">Kör mot bottar</button>
   <p id="net">Online: ansluter…</p>
@@ -154,7 +154,7 @@ function poseOnRoad(m,c,dt){
 // ---------- simulation (no rendering in here) ----------
 var MAXV = 68; // Arcade racing speed
 function makeCar(k, isBot){
-  var idx = 2 + k*5, lat = (k%2?3.5:-3.5);
+  var idx = 2 + Math.floor(k/2)*5, lat = (k%2?3.5:-3.5);
   return { x:P[idx].x+NR[idx].x*lat, z:P[idx].z+NR[idx].z*lat, y:roadY(idx,lat), h:Math.atan2(TN[idx].x,TN[idx].z),
     v:0, idx:idx, lap:0, prog:idx, drift:0, charge:0, driftSteerDir:0, driftSwitches:0, hop:0, hopV:0, boost:0, spin:0, item:null, isBot:isBot,
     off:(rnd()*10-5), skill:0.84+rnd()*0.12, fireT:0, done:false };
@@ -249,7 +249,7 @@ function stepWorld(world, pinp, dt){
 function newWorld(onl, slot, cnt){
   seed = 7 + Math.floor(Math.random()*1000);
   var w={cars:[],shots:[],mines:[],boxes:[],time:0,fired:null,mined:null,minehit:null};
-  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=4; c0.prog=4; c0.x=P[4].x+NR[4].x*la; c0.z=P[4].z+NR[4].z*la; c0.y=roadY(4,la); w.cars.push(c0); } else for (var k=0;k<6;k++) w.cars.push(makeCar(k,k>0));
+  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=4; c0.prog=4; c0.x=P[4].x+NR[4].x*la; c0.z=P[4].z+NR[4].z*la; c0.y=roadY(4,la); w.cars.push(c0); } else for (var k=0;k<11;k++) w.cars.push(makeCar(k,k>0));
   w.player=w.cars[0];
   [90,240,390,530].forEach(function(ix){ [-5,0,5].forEach(function(l){ w.boxes.push({x:P[ix].x+NR[ix].x*l,z:P[ix].z+NR[ix].z*l,y:roadY(ix,l),t:0}); }); });
   return w;
@@ -332,7 +332,7 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   seed=s0;
 })();
 
-var CREW=[0x16f5e5,0xffd323,0xffd323,0xffd323,0xffd323,0xffd323];
+var CREW=[0x16f5e5].concat(Array(10).fill(0xffd323));
 function carMesh(color){
   var g=new THREE.Group(), tilt=new THREE.Group(); g.add(tilt);
   var body=new THREE.Mesh(new THREE.SphereGeometry(1,22,14),new THREE.MeshPhongMaterial({color:0x101a29,shininess:140,specular:0xffffff}));
@@ -628,7 +628,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v93 – NEON CARS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v94 – DOUBLE GRID'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
