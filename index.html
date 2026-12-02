@@ -101,12 +101,12 @@ function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI
 
 // ---------- track (pure data, shared by sim and renderer) ----------
 var N = 600, HW = 18, LAPS = 3;
-var ctrl = [[0,10,0],[90,10,0],[150,10,0],[210,10,-35],[245,10,-115],[215,10,-195],[130,10,-230],[65,10,-245],[5,10,-320],[-70,10,-365],[-145,10,-330],[-180,10,-245],[-225,10,-210],[-220,10,-150],[-155,10,-115],[-45,10,-110],[45,10,-110],[105,10,-80],[135,10,-25],[135,10,45],[100,10,105],[15,10,135],[-90,10,120],[-155,10,65],[-150,10,15],[-70,10,0]]
+var ctrl = [[0,10,0],[90,10,0],[150,10,0],[210,10,-35],[245,10,-115],[215,10,-195],[130,10,-230],[65,10,-245],[5,10,-320],[-70,10,-365],[-145,10,-330],[-180,10,-245],[-225,10,-210],[-220,10,-150],[-155,10,-115],[-45,10,-110],[65,10,-135],[135,10,-225],[100,10,-300],[-5,10,-340],[-110,10,-290],[-230,10,-155],[-220,10,-70],[-150,10,-10],[-70,10,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
 var P = [], TN = [], NR = [], BANK = [];
-for (var i=0;i<N;i++){ var p = sp[i].clone(); var u=i/N; var d=Math.min(u,1-u), flat=clamp((d-0.075)/0.15,0,1); flat=flat*flat*(3-2*flat); p.y=12+flat*100*Math.exp(-Math.pow(Math.sin(Math.PI*(u-0.30))/0.42,2)); if(u<0.24){var t=clamp((u-0.045)/0.045,0,1)*clamp((0.23-u)/0.055,0,1);t=t*t*(3-2*t);p.y=p.y*(1-t)-18*t;} if(u>0.5){var dip=Math.exp(-Math.pow((p.z-8)/65,4)-Math.pow((p.x-135)/65,4));p.y=p.y*(1-dip)+2.5*dip;} P.push(p); }
+for (var i=0;i<N;i++){ var p = sp[i].clone(); var u=i/N; var d=Math.min(u,1-u), flat=clamp((d-0.075)/0.15,0,1); flat=flat*flat*(3-2*flat); p.y=12+flat*100*Math.exp(-Math.pow(Math.sin(Math.PI*(u-0.30))/0.42,2)); P.push(p); }
 for (i=0;i<N;i++){
   var a = P[(i+N-1)%N], b = P[(i+1)%N];
   var tx = b.x-a.x, tz = b.z-a.z, l = Math.sqrt(tx*tx+tz*tz)||1; tx/=l; tz/=l;
@@ -123,7 +123,6 @@ for (var i=0;i<N;i++){
 // Keep the centreline level; smoothly bank only the curved sections.
 BANK=BANK.map(function(_,i){var sum=0,w=0;for(var j=-12;j<=12;j++){var k=13-Math.abs(j);sum+=BANK[(i+j+N)%N]*k;w+=k;}return sum/w;});
 BANK=BANK.map(function(b,i){var d=Math.min(i/N,1-i/N), f=clamp((d-0.075)/0.065,0,1);return b*f*f*(3-2*f);});
-BANK=BANK.map(function(b,i){var p=P[i];return b*(1-Math.exp(-Math.pow((p.x-135)/55,4)-Math.pow(p.z/50,4)));});
 function roadY(i,lat){ return P[i].y+BANK[i]*lat; }
 function surfaceAt(i,x,z){
   var p=P[i], t=TN[i], along=(x-p.x)*t.x+(z-p.z)*t.z;
@@ -274,12 +273,7 @@ var sun = new THREE.DirectionalLight(0xfff1d6,0.9); sun.position.set(0.6,1,0.3);
 var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#78a947'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#75a344'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
 var gtex=new THREE.CanvasTexture(gcv); gtex.wrapS=gtex.wrapT=THREE.RepeatWrapping; gtex.repeat.set(250,250);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshBasicMaterial({map:gtex}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.2;
-var gg=new THREE.PlaneGeometry(4000,4000,400,400),gp=gg.attributes.position,gi=gg.index,keep=[];
-for(var k=0;k<gi.count;k+=3){var a=gi.getX(k),b=gi.getX(k+1),c=gi.getX(k+2),x=(gp.getX(a)+gp.getX(b)+gp.getX(c))/3,z=-(gp.getY(a)+gp.getY(b)+gp.getY(c))/3,cut=false;
-for(var j=0;j<N*0.24;j+=2){if(P[j].y<3&&P[j].y>-14&&Math.hypot(x-P[j].x,z-P[j].z)<HW+9){cut=true;break;}}
-if(!cut)keep.push(a,b,c);}
-gg.setIndex(keep);ground.geometry.dispose();ground.geometry=gg;scene.add(ground);
+ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
 
 (function road(){
   var v=[], col=[], ix=[], roadA=new THREE.Color(0x41464a), roadB=new THREE.Color(0x41464a), road, w=new THREE.Color(0xf4ead6), o=new THREE.Color(0xd8322a);
@@ -302,16 +296,6 @@ gg.setIndex(keep);ground.geometry.dispose();ground.geometry=gg;scene.add(ground)
   postsA.count=ca; postsB.count=cbn; scene.add(postsA); scene.add(postsB);
   var line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,2.5),new THREE.MeshBasicMaterial({color:0x1d1a17}));
   line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,roadY(0,0)+0.06,P[0].z); scene.add(line);
-  // Covered underpass: side walls, roof and luminous ceiling ribs.
-  var tv=[],ti=[];
-  for(var j=0;j<N-1;j++){
-    var underground=j<N*0.24&&P[j].y< -9&&P[j+1].y< -9; if(!underground&&(j<N/2||Math.abs(P[j].x-135)>45||Math.abs(P[j].z)>32||Math.abs(P[j+1].z)>34))continue;
-    var base=tv.length/3;
-    [j,j+1].forEach(function(k){var p=P[k],n=NR[k];[[-HW-2,0],[-HW-2,underground?14:9],[HW+2,underground?14:9],[HW+2,0]].forEach(function(q){tv.push(p.x+n.x*q[0],roadY(k,q[0])+q[1],p.z+n.z*q[0]);});});
-    for(var k=0;k<3;k++)ti.push(base+k,base+k+4,base+k+1,base+k+1,base+k+4,base+k+5);
-    if(j%4===0){var lamp=new THREE.Mesh(new THREE.BoxGeometry(HW*2,0.15,0.5),new THREE.MeshBasicMaterial({color:0x9deaff}));lamp.position.set(P[j].x,P[j].y+(underground?13.7:8.7),P[j].z);lamp.rotation.y=Math.atan2(TN[j].x,TN[j].z);scene.add(lamp);}
-  }
-  var tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tv,3));tg.setIndex(ti);tg.computeVertexNormals();scene.add(new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x454c59,side:THREE.DoubleSide})));
   // Roadside rails and illuminated boost strips
   var railV=[],railI=[];
   for(var side=-1;side<=1;side+=2){
@@ -640,7 +624,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v88 – UNDERGROUND CURVE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v89 – RESTORED CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
