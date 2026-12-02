@@ -108,7 +108,7 @@ function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI
 
 // ---------- track (pure data, shared by sim and renderer) ----------
 var N = 600, HW = 18, LAPS = 3;
-var ctrl = [[0,10,0],[120,10,0],[210,10,-35],[245,10,-115],[215,10,-195],[130,10,-230],[65,10,-245],[5,10,-295],[-65,10,-310],[-130,10,-280],[-180,10,-230],[-230,10,-155],[-220,10,-70],[-150,10,-10],[-70,10,0]]
+var ctrl = [[0,10,0],[65,10,0],[135,10,45],[205,10,45],[270,10,0],[305,10,-85],[275,10,-175],[210,10,-225],[130,10,-230],[65,10,-245],[5,10,-295],[-65,10,-310],[-130,10,-280],[-180,10,-230],[-230,10,-155],[-220,10,-70],[-150,10,-10],[-70,10,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
@@ -609,7 +609,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v58 – SMOOTH BANKED ROAD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v59 – SWEEPING S BENDS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
