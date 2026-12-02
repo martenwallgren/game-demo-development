@@ -318,10 +318,10 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
 
 (function towers(){
   var pal=[0xe9e4d8,0xc9552b,0xd9772f,0x6f7f86,0xe0b23c,0x5f8a6b,0xe9e4d8], made=0, tries=0, s0=seed; seed=4242;
-  while (made<30 && tries<600){ tries++;
+  while (made<75 && tries<2500){ tries++;
     var x=rnd()*900-450, z=rnd()*900-520, ok=true;
-    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<55*55){ ok=false; break; } }
-    if (!ok) continue; made++;
+    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<43*43){ ok=false; break; } }
+    if (!ok) continue; var nearRoad=Infinity; for(var j=0;j<N;j+=3){nearRoad=Math.min(nearRoad,Math.hypot(x-P[j].x,z-P[j].z));} if(nearRoad>100) continue; made++;
     var y=0, w=10+rnd()*14, segs=4+Math.floor(rnd()*6);
     for (var k=0;k<segs;k++){
       var h=10+rnd()*30, ww=w*(0.6+rnd()*0.9), mat=new THREE.MeshLambertMaterial({color:pal[Math.floor(rnd()*pal.length)]}), m, r=rnd();
@@ -334,7 +334,6 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   seed=s0;
 })();
 
-(function trees(){var trunk=new THREE.CylinderGeometry(0.7,1.1,8,7), crown=new THREE.IcosahedronGeometry(5,1), bark=new THREE.MeshLambertMaterial({color:0x79502e}), leaf=new THREE.MeshLambertMaterial({color:0x478b30});for(var j=0;j<N;j+=12){for(var side=-1;side<=1;side+=2){var l=side*(HW+9),x=P[j].x+NR[j].x*l,z=P[j].z+NR[j].z*l,ok=true;for(var k=0;k<N;k+=3){if(Math.hypot(P[k].x-x,P[k].z-z)<HW+4){ok=false;break;}}if(!ok)continue;var y=roadY(j,l)-1,t=new THREE.Mesh(trunk,bark),c=new THREE.Mesh(crown,leaf);t.position.set(x,y+3,z);c.position.set(x,y+9,z);scene.add(t);scene.add(c);}}})();
 var CREW=[0xd8322a,0xe0b23c,0x2a9d8f,0xf4ead6,0x2b2b33,0xff6fa8];
 function carMesh(color){
   var g=new THREE.Group(), tilt=new THREE.Group(); g.add(tilt);
@@ -627,7 +626,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v80 – PRECISE STEERING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v81 – TOWER LINED CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
