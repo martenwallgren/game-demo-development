@@ -593,10 +593,10 @@ function frame(t){
   aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT' && !(rearMode===1&&Math.abs(aimAng)>Math.PI/2); if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
   // camera
   camH += wrapA(pl.h-camH)*(1-Math.exp(-3.8*dt));
-  var portrait=cam.aspect<1, dist=portrait?11.5:12.8, fov=portrait?82:70;
+  var portrait=cam.aspect<1, dist=portrait?19:12.8, fov=portrait?92:70;
   if (cam.fov!==fov){ cam.fov=fov; cam.updateProjectionMatrix(); }
-  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+7.0, pl.z-Math.cos(camH)*dist);
-  cam.lookAt(pl.x+Math.sin(camH)*18, pl.y+(portrait?3.4:1.0), pl.z+Math.cos(camH)*18);
+  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+(portrait?13:7.0), pl.z-Math.cos(camH)*dist);
+  cam.lookAt(pl.x+Math.sin(camH)*18, pl.y+(portrait?1.5:1.0), pl.z+Math.cos(camH)*18);
   cam.userData.bankRoll=(cam.userData.bankRoll||0)+(Math.atan(BANK[pl.idx])*0.55-(cam.userData.bankRoll||0))*(1-Math.exp(-4*dt));
   cam.rotateZ(cam.userData.bankRoll);
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
@@ -609,7 +609,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v60 – RESTORED SMOOTH BANKED ROAD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v61 – PORTRAIT ROAD VISIBILITY'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
