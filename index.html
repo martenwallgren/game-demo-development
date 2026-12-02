@@ -99,7 +99,7 @@ for (i=0;i<N;i++){
 }
 
 // ---------- simulation (no rendering in here) ----------
-var MAXV = 46;
+var MAXV = 58; // Higher top speed for a punchier arcade feel
 function makeCar(k, isBot){
   var idx = 2 + k*5, lat = (k%2?3.5:-3.5);
   return { x:P[idx].x+NR[idx].x*lat, z:P[idx].z+NR[idx].z*lat, y:P[idx].y, h:Math.atan2(TN[idx].x,TN[idx].z),
@@ -111,7 +111,7 @@ function stepCar(c, inp, dt, world){
   else {
     var top = MAXV*(c.isBot?c.skill*c.rubber:1) + (c.boost>0?18:0);
     var target = inp.brake ? 10 : top;
-    c.v += (target-c.v)*(c.boost>0?3.2:1.5)*dt;
+    c.v += (target-c.v)*(c.boost>0?4.0:2.15)*dt;
     var sf = clamp(c.v/20,0,1), rate;
     if (inp.drift && !c.drift && Math.abs(inp.steer)>0.15 && c.v>18) c.drift = inp.steer>0?1:-1;
     if (c.drift){
@@ -474,10 +474,10 @@ function frame(t){
   aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT' && !(rearMode===1&&Math.abs(aimAng)>Math.PI/2); if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
   // camera
   camH += wrapA(pl.h-camH)*Math.min(1,5*dt);
-  var portrait=cam.aspect<1, dist=portrait?15:11.5, fov=(portrait?86:66)+7*clamp(pl.v/MAXV,0,1.2)+(pl.boost>0?7:0);
+  var portrait=cam.aspect<1, dist=portrait?14:10.5, fov=(portrait?90:72)+12*clamp(pl.v/MAXV,0,1.2)+(pl.boost>0?9:0);
   if (Math.abs(cam.fov-fov)>0.2){ cam.fov+=(fov-cam.fov)*Math.min(1,6*dt); cam.updateProjectionMatrix(); }
-  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+5.4, pl.z-Math.cos(camH)*dist);
-  cam.lookAt(pl.x+Math.sin(camH)*7, pl.y+1.6, pl.z+Math.cos(camH)*7);
+  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+4.8, pl.z-Math.cos(camH)*dist);
+  cam.lookAt(pl.x+Math.sin(camH)*8.5, pl.y+1.5, pl.z+Math.cos(camH)*8.5);
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
   // hud
   var rk2=rank(); elPos.textContent=(state==='done'?finishPos:rk2)+'/'+total;
@@ -488,7 +488,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v10'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v11 – FAST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
