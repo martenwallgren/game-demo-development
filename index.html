@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tornstäderna – kördemo</title>
 <style>
-  html, body { margin:0; height:100%; overflow:hidden; background:#f0d9b5; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color:#1d1a17; }
-  * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#f0d9b5; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color:#1d1a17; }
+  * { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
   canvas { display:block; position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
   #hud { z-index:5; position:fixed; left:0; right:0; top:0; display:flex; justify-content:space-between; padding:10px 14px; pointer-events:none; font-weight:800; letter-spacing:.02em; }
   .chip { background:rgba(29,26,23,.82); color:#f4ead6; padding:6px 12px; border-radius:10px; font-size:18px; }
@@ -77,6 +77,20 @@
 <script>
 (function(){
 'use strict';
+// iOS Safari: suppress native pinch and double-tap zoom, keep pointer controls.
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(type){
+  document.addEventListener(type,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false,capture:true});
+});
+function blockMultiTouch(e){ if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
+document.addEventListener('touchstart',blockMultiTouch,{passive:false,capture:true});
+document.addEventListener('touchmove',blockMultiTouch,{passive:false,capture:true});
+var lastGameTap=0;
+document.addEventListener('touchend',function(e){
+  if(document.getElementById('overlay').style.display!=='none') return;
+  var now=Date.now();
+  if((e.touches.length>0 || now-lastGameTap<350) && e.cancelable) e.preventDefault();
+  lastGameTap=now;
+},{passive:false,capture:true});
 if (!window.THREE) { document.getElementById('msg').textContent = '3D-biblioteket kunde inte laddas. Ladda om sidan.'; return; }
 
 // ---------- helpers ----------
@@ -496,7 +510,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v19 – BANKED DRIFT CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v20 – NO TOUCH ZOOM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
