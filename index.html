@@ -175,7 +175,8 @@ function stepCar(c, inp, dt, world){
     if (inp.drift && c.holdDrift>=0.18 && !c.drift && Math.abs(inp.steer)>0.15 && c.v>18) { c.drift = inp.steer>0?1:-1; c.driftSteerDir=0; c.driftSwitches=0; }
     if (c.drift){
       if (!inp.drift || c.v<12){
-        if (c.charge>2.4) { c.boost=2.0; } else if (c.charge>1.4) { c.boost=1.45; } else if (c.charge>0.6) { c.boost=0.9; }
+        var held=c.driftTime||0;
+        if(held>=0.5){ var earned=Math.min(4.5,0.5+held*0.65+Math.min(2.8,c.charge)*0.45); c.boost=Math.max(c.boost,earned); }
         c.drift=0; c.charge=0; c.exitDrift=0.22; c.exitRate=c.lastTurnRate||0; rate = 2.25*inp.steer;
       } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(0.68+0.78*into); }
     } else rate = (c.hop>0.04||c.hopV>0?3.05:2.25)*inp.steer;
@@ -597,7 +598,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v49 – SYNCED START LIGHTS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v50 – DRIFT DURATION BOOST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
