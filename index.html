@@ -299,8 +299,6 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   var postsA=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xd8322a}),cnt/2), postsB=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xf4ead6}),cnt/2), ca=0, cbn=0;
   for (i=0;i<Math.floor(N/6);i++){ var k6=i*6; for (var sd=-1;sd<=1;sd+=2){ dummy.position.set(P[k6].x+NR[k6].x*sd*(HW+2.6),roadY(k6,sd*(HW+2.6))+1.7,P[k6].z+NR[k6].z*sd*(HW+2.6)); dummy.updateMatrix(); if ((i+(sd>0?1:0))%2) { if(ca<cnt/2) postsA.setMatrixAt(ca++,dummy.matrix); } else { if(cbn<cnt/2) postsB.setMatrixAt(cbn++,dummy.matrix); } } }
   postsA.count=ca; postsB.count=cbn; scene.add(postsA); scene.add(postsB);
-  var pm=new THREE.MeshLambertMaterial({color:0x9c4a2a});
-  for (i=0;i<N;i+=25) if (P[i].y>3){ var m=new THREE.Mesh(new THREE.BoxGeometry(5,P[i].y,5),pm); m.position.set(P[i].x,P[i].y/2-0.3,P[i].z); scene.add(m); }
   var line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,2.5),new THREE.MeshBasicMaterial({color:0x1d1a17}));
   line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,roadY(0,0)+0.06,P[0].z); scene.add(line);
   // awnings over the bazaar stretch
@@ -312,7 +310,7 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   var pal=[0xe9e4d8,0xc9552b,0xd9772f,0x6f7f86,0xe0b23c,0x5f8a6b,0xe9e4d8], made=0, tries=0, s0=seed; seed=4242;
   while (made<30 && tries<600){ tries++;
     var x=rnd()*900-450, z=rnd()*900-520, ok=true;
-    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<34*34){ ok=false; break; } }
+    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<55*55){ ok=false; break; } }
     if (!ok) continue; made++;
     var y=0, w=10+rnd()*14, segs=4+Math.floor(rnd()*6);
     for (var k=0;k<segs;k++){
@@ -609,7 +607,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v61 – PORTRAIT ROAD VISIBILITY'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v62 – CLEAR ROAD SURFACE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
