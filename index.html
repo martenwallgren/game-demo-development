@@ -107,8 +107,8 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI; return a; }
 
 // ---------- track (pure data, shared by sim and renderer) ----------
-var N = 600, HW = 14, LAPS = 3;
-var ctrl = [[0,2,100],[0,2,15],[0,2,-70],[25,2,-150],[90,2,-185],[155,2,-155],[175,2,-90],[145,2,-35],[85,2,-30],[20,20,-45],[-65,32,-65],[-150,12,-85],[-195,3,-55],[-175,2,-10],[-130,2,30],[-155,2,75],[-180,2,125],[-155,2,190],[-85,2,225],[-25,2,195],[0,2,150]]
+var N = 600, HW = 18, LAPS = 3;
+var ctrl = [[0,2,0],[120,2,0],[210,8,-35],[245,12,-115],[215,12,-195],[130,8,-230],[10,3,-230],[-90,5,-255],[-180,12,-230],[-230,14,-155],[-220,12,-70],[-150,6,-10],[-70,2,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
@@ -124,7 +124,7 @@ for (i=0;i<N;i++){
 for (var i=0;i<N;i++){
   var a=TN[(i+N-10)%N], b=TN[(i+10)%N];
   var bend=a.x*b.z-a.z*b.x;
-  BANK.push(-clamp(bend*1.1,-0.35,0.35));
+  BANK.push(-clamp(bend*2.0,-0.60,0.60));
 }
 function roadY(i,lat){ return P[i].y+Math.abs(BANK[i])*HW+BANK[i]*lat; }
 function surfaceAt(i,x,z){
@@ -261,24 +261,24 @@ var renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 var scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xcce5f4, 150, 900);
+scene.fog = new THREE.Fog(0xf0d9b5, 150, 900);
 var cam = new THREE.PerspectiveCamera(68,1,0.5,3000);
 scene.add(new THREE.HemisphereLight(0xffffff,0xd98a4e,0.95));
 var sun = new THREE.DirectionalLight(0xfff1d6,0.9); sun.position.set(0.6,1,0.3); scene.add(sun);
 
 (function sky(){
-  var g=new THREE.SphereGeometry(1500,24,12), pos=g.attributes.position, col=[], lo=new THREE.Color(0xcce5f4), hi=new THREE.Color(0x4f9fd0), c=new THREE.Color();
+  var g=new THREE.SphereGeometry(1500,24,12), pos=g.attributes.position, col=[], lo=new THREE.Color(0xf0d9b5), hi=new THREE.Color(0x4f9fd0), c=new THREE.Color();
   for (var i=0;i<pos.count;i++){ var t=clamp(pos.getY(i)/1500*1.7+0.02,0,1); c.copy(lo).lerp(hi,t); col.push(c.r,c.g,c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
   var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false})); m.name='sky'; scene.add(m);
 })();
-var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#438d25'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#408824'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
+var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#d98a4e'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#c97a40'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
 var gtex=new THREE.CanvasTexture(gcv); gtex.wrapS=gtex.wrapT=THREE.RepeatWrapping; gtex.repeat.set(250,250);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshBasicMaterial({map:gtex}));
 ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
 
 (function road(){
-  var v=[], col=[], ix=[], roadA=new THREE.Color(0x44484c), roadB=new THREE.Color(0x404448), road, w=new THREE.Color(0xf4ead6), o=new THREE.Color(0xd8322a);
+  var v=[], col=[], ix=[], roadA=new THREE.Color(0xbfa888), roadB=new THREE.Color(0xae9675), road, w=new THREE.Color(0xf4ead6), o=new THREE.Color(0xd8552b);
   for (var i=0;i<N;i++){
     road=(Math.floor(i/4)%2)?roadA:roadB; var p=P[i], n=NR[i], cb=(Math.floor(i/4)%2)?w:o, offs=[-(HW+1.4),-HW,HW,HW+1.4], cols=[cb,road,road,cb];
     for (var k=0;k<4;k++){ v.push(p.x+n.x*offs[k], roadY(i,offs[k]), p.z+n.z*offs[k]); col.push(cols[k].r,cols[k].g,cols[k].b); }
@@ -300,26 +300,27 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   for (i=0;i<N;i+=25) if (P[i].y>3){ var m=new THREE.Mesh(new THREE.BoxGeometry(5,P[i].y,5),pm); m.position.set(P[i].x,P[i].y/2-0.3,P[i].z); scene.add(m); }
   var line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,2.5),new THREE.MeshBasicMaterial({color:0x1d1a17}));
   line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,roadY(0,0)+0.06,P[0].z); scene.add(line);
+  // awnings over the bazaar stretch
+  var am=new THREE.MeshLambertMaterial({color:0xe2603a,side:THREE.DoubleSide});
+  for (i=250;i<=310;i+=12){ var aw=new THREE.Mesh(new THREE.PlaneGeometry(HW*2+10,7),am); aw.rotation.order='YXZ'; aw.rotation.y=Math.atan2(TN[i].x,TN[i].z); aw.rotation.x=-Math.PI/2+0.18; aw.position.set(P[i].x,P[i].y+10,P[i].z); scene.add(aw); }
 })();
 
-(function park(){
-  var trunk=new THREE.MeshLambertMaterial({color:0x79502c}), leaf=new THREE.MeshLambertMaterial({color:0x246e20});
-  var s0=seed; seed=4242;
-  for(var k=0;k<110;k++){
-    var x=rnd()*580-290,z=rnd()*550-260,ok=true;
-    for(var i=0;i<N;i+=3){if(Math.hypot(x-P[i].x,z-P[i].z)<HW+14){ok=false;break;}}
-    if(!ok)continue;
-    var t=new THREE.Mesh(new THREE.CylinderGeometry(0.9,1.3,7,8),trunk);t.position.set(x,3.5,z);scene.add(t);
-    var l=new THREE.Mesh(new THREE.SphereGeometry(5+rnd()*3,10,8),leaf);l.position.set(x,9,z);scene.add(l);
-  }
-  seed=s0;
-  var stand=new THREE.MeshLambertMaterial({color:0x9ca3a7});
-  for(var side=-1;side<=1;side+=2){
-    for(var j=0;j<5;j++){
-      var m=new THREE.Mesh(new THREE.BoxGeometry(4,2+j*1.6,78),stand);
-      m.position.set(side*(HW+9+j*4),(2+j*1.6)/2,100);scene.add(m);
+(function towers(){
+  var pal=[0xe9e4d8,0xc9552b,0xd9772f,0x6f7f86,0xe0b23c,0x5f8a6b,0xe9e4d8], made=0, tries=0, s0=seed; seed=4242;
+  while (made<30 && tries<600){ tries++;
+    var x=rnd()*900-450, z=rnd()*900-520, ok=true;
+    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<34*34){ ok=false; break; } }
+    if (!ok) continue; made++;
+    var y=0, w=10+rnd()*14, segs=4+Math.floor(rnd()*6);
+    for (var k=0;k<segs;k++){
+      var h=10+rnd()*30, ww=w*(0.6+rnd()*0.9), mat=new THREE.MeshLambertMaterial({color:pal[Math.floor(rnd()*pal.length)]}), m, r=rnd();
+      if (r<0.45) m=new THREE.Mesh(new THREE.BoxGeometry(ww,h,ww*(0.7+rnd()*0.6)),mat);
+      else if (r<0.8) m=new THREE.Mesh(new THREE.CylinderGeometry(ww*0.55,ww*0.55,h,14),mat);
+      else { m=new THREE.Mesh(new THREE.SphereGeometry(ww*0.7,14,10),mat); m.scale.y=0.6; h=ww*0.8; }
+      m.position.set(x+(rnd()-0.5)*w*0.5, y+h/2, z+(rnd()-0.5)*w*0.5); m.rotation.y=rnd()*3; scene.add(m); y+=h*0.92;
     }
   }
+  seed=s0;
 })();
 
 var CREW=[0xd8322a,0xe0b23c,0x2a9d8f,0xf4ead6,0x2b2b33,0xff6fa8];
@@ -605,7 +606,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v53 – GREEN CROSSOVER CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v54 – RESTORED CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
