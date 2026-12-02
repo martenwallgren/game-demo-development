@@ -42,11 +42,13 @@
   #count[data-light='green'] span:nth-child(3){background:#36f46a;box-shadow:0 0 20px #36f46a;}
   @media (orientation:portrait){ .startlights { right:8%; top:16%; } .startlights span { width:clamp(18px,5vw,32px); } #startNumber { font-size:clamp(72px,22vw,140px); } }
   #count { z-index:8; position:fixed; inset:0; display:none; align-items:center; justify-content:center; font-size:110px; font-weight:900; color:#1d1a17; text-shadow:0 4px 0 #f4ead6; pointer-events:none; }
-  @media (orientation:portrait) { #rot { display:block; } }
-  #rot { display:none; color:#ffb347; font-weight:700; }
+  #rotateGate { display:none; position:fixed; inset:0; z-index:10000; background:#1d1a17; color:#f4ead6; align-items:center; justify-content:center; flex-direction:column; gap:20px; text-align:center; padding:24px; font-size:22px; font-weight:800; }
+  @media (orientation:portrait) { #rotateGate { display:flex; } }
+  @media (orientation:landscape) and (max-height:450px) { #card { padding:12px 18px; } #card h1 { font-size:22px; } #card p { margin:5px 0; } #go,#goOnline,#share,#ctl { padding:8px; margin-bottom:5px; } }
 </style>
 </head>
 <body>
+<div id="rotateGate"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid mobilen till liggande läge</div></div>
 <div id="hud">
   <div class="chip"><small>PLATS</small><span id="pos">1/6</span></div>
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
@@ -63,14 +65,6 @@
 <div id="overlay"><div id="card">
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
   <p id="msg">Kördemo: en bana, tre varv, fem bottar.</p>
-  <ul>
-    <li><b>Vänster tumme:</b> styr. Dra bakåt för broms. Gasen är automatisk.</li>
-    <li><b>DRIFT:</b> tryck för ett litet hopp och håll inne. Vicka joysticken vänster/höger för att ladda boost. Släpp för fartökning.</li>
-    <li><b>PRYL:</b> tryck så följer skottet vägen framåt. Håll inne för backspegel, dra för att sikta åt sidan eller bakåt.</li>
-    <li><b>Tilt:</b> håll mobilen neutralt vid start. Vrid den som en ratt för att styra bilen. Tryck till vänster för broms.</li>
-    <li>Tangentbord: pilar, mellanslag, E.</li>
-  </ul>
-  <p id="rot">Vrid telefonen till liggande läge.</p>
   <button id="ctl">Styrning: tumme</button>
   <button id="go">Kör mot bottar</button>
   <p id="net">Online: ansluter…</p>
@@ -563,6 +557,7 @@ var NONE={steer:0,brake:true,drift:false,fire:null};
 function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
+  if(window.matchMedia('(orientation: portrait)').matches){ acc=0; return; }
   if (state==='count'){ countT-=dt; elCount.dataset.light=countT>2?'red':countT>0?'yellow':'green'; document.getElementById('startNumber').textContent=countT>0?Math.ceil(countT):'KÖR!'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0){ state='race'; if(startBoostReady){ world.player.boost=1.8; startBoostReady=false; } } }
   if (state==='race'||state==='done'){
     if (countT>-0.6){ countT-=dt; if(countT<=-0.6) elCount.style.display='none'; }
@@ -629,7 +624,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v84 – LIGHTER DRIFT SMOKE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v85 – LANDSCAPE ONLY'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
