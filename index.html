@@ -464,7 +464,7 @@ function startRace(onl, id){
   online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
-  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; startBoostReady=false; countT=3; document.getElementById('startNumber').textContent='3'; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
+  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; startBoostReady=false; countT=3; setStartNumber(3); elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('quit').addEventListener('click',function(){ if(state==='menu') return; state='menu'; online=false; elCount.style.display='none'; msg.textContent='Loppet avslutat.'; ov.style.display='flex'; if(room) room.presence({x:null,rr:null}).catch(function(){}); });
@@ -563,7 +563,7 @@ function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
   if(window.matchMedia('(orientation: portrait)').matches){ acc=0; return; }
-  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>2?'red':countT>0?'yellow':'green'; document.getElementById('startNumber').textContent=countT>0?Math.ceil(countT):'KÖR!'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0){ state='race'; if(startBoostReady){ world.player.boost=1.8; startBoostReady=false; } } }
+  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>2?'red':countT>0?'yellow':'green'; setStartNumber(countT>0?Math.ceil(countT):'KÖR!'); if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0){ state='race'; if(startBoostReady){ world.player.boost=1.8; startBoostReady=false; } } }
   if (state==='race'||state==='done'){
     if (countT>-0.6){ countT-=dt; if(countT<=-0.6) elCount.style.display='none'; }
     readInput(); acc+=dt;
@@ -629,7 +629,8 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v95 – DIGITAL COUNTDOWN'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
+var VERSION='v96 – SEVEN SEGMENT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
