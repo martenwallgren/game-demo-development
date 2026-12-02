@@ -379,7 +379,7 @@ aimBar.rotation.x=-Math.PI/2; aimBar.position.set(0,0.3,10); aim.add(aimBar); ai
 // ---------- input ----------
 var rearMode=0, inp={steer:0,brake:false,drift:false,fire:null,mine:false}, keys={}, aimAng=null;
 var lz=document.getElementById('leftZone'), jb=document.getElementById('joyBase'), jk=document.getElementById('joyKnob'), jid=null, jx=0, jy=0, tSteer=0, tBrake=false;
-lz.addEventListener('pointerdown',function(e){ if(state==='count' && countT<=1.5 && countT>=1.05) startBoostReady=true; if(jid!==null) return; jid=e.pointerId; jx=e.clientX; jy=e.clientY; try{lz.setPointerCapture(jid);}catch(_){}
+lz.addEventListener('pointerdown',function(e){ if(state==='count' && countT<=1.5 && countT>=0.25) startBoostReady=true; if(jid!==null) return; jid=e.pointerId; jx=e.clientX; jy=e.clientY; try{lz.setPointerCapture(jid);}catch(_){}
   jb.style.display=jk.style.display='block'; jb.style.left=jk.style.left=jx+'px'; jb.style.top=jk.style.top=jy+'px'; e.preventDefault(); });
 lz.addEventListener('pointermove',function(e){ if(e.pointerId!==jid) return; var dx=clamp(e.clientX-jx,-50,50), dy=clamp(e.clientY-jy,-50,50);
   var sx=clamp(dx/50,-1,1), mag=Math.abs(sx); tSteer=(sx<0?-1:1)*Math.pow(clamp((mag-0.05)/0.95,0,1),1.45); tBrake=dy>30; jk.style.left=(jx+dx)+'px'; jk.style.top=(jy+dy)+'px'; });
@@ -597,7 +597,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v47 – TIMED START BOOST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v48 – EASIER START BOOST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
