@@ -332,23 +332,30 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   seed=s0;
 })();
 
-var CREW=[0x32eaff,0xff842d,0x50ffdf,0xe6faff,0xff32bb,0x8c8cff];
+var CREW=[0x16f5e5,0xffd323,0xffd323,0xffd323,0xffd323,0xffd323];
 function carMesh(color){
-  var g=new THREE.Group(), tilt=new THREE.Group(); g.add(tilt);
-  var body=new THREE.Mesh(new THREE.SphereGeometry(1,22,14),new THREE.MeshPhongMaterial({color:0x101a29,shininess:140,specular:0xffffff}));
-  body.scale.set(1.25,0.62,2.35); body.position.y=0.98; tilt.add(body); var neon=new THREE.MeshBasicMaterial({color:color}); for(var side=-1;side<=1;side+=2){var strip=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.12,3.2),neon);strip.position.set(side*0.98,1.08,0);tilt.add(strip);} var tail=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.12,0.12),neon);tail.position.set(0,1.05,-2.05);tilt.add(tail);
-  var helmet=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,12),new THREE.MeshPhongMaterial({color:0x1d1a17,shininess:160,specular:0xffffff}));
-  helmet.position.set(0,1.62,-0.25); tilt.add(helmet);
-  var visor=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.16,0.3),new THREE.MeshBasicMaterial({color:0x7fe7ff})); visor.position.set(0,1.64,0.14); tilt.add(visor);
-  var wm=new THREE.MeshLambertMaterial({color:0x20252b}), hm=new THREE.MeshBasicMaterial({color:color});
-  [[-1.38,1.4],[1.38,1.4],[-1.38,-1.4],[1.38,-1.4]].forEach(function(p){
-    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.74,0.74,0.6,18),wm); w.rotation.z=Math.PI/2; w.position.set(p[0],0.74,p[1]); tilt.add(w);
-    var hb=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.64,12),hm); hb.rotation.z=Math.PI/2; hb.position.copy(w.position); tilt.add(hb);
-  });
-  var glow=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshBasicMaterial({color:0x66ccff})); glow.position.set(0,0.5,-2.3); glow.visible=false; tilt.add(glow);
-  var flame=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.4,10),new THREE.MeshBasicMaterial({color:0xffa53a})); flame.rotation.x=-Math.PI/2; flame.position.set(0,0.95,-3.3); flame.visible=false; tilt.add(flame);
-  var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28})); sh.rotation.x=-Math.PI/2; sh.position.y=0.08; g.add(sh);
-  g.userData={tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh}; scene.add(g); return g;
+ var g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);
+ var shell=new THREE.MeshPhongMaterial({color:0x101923,shininess:180,specular:0x99b9c9}),dark=new THREE.MeshPhongMaterial({color:0x05090e,shininess:100}),neon=new THREE.MeshBasicMaterial({color:color});
+ function part(geo,mat,x,y,z,sx,sy,sz){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);tilt.add(m);return m;}
+ var sphere=new THREE.SphereGeometry(1,20,12);
+ var body=part(sphere,shell,0,1.05,0,0.65,0.64,1.75);
+ [-1.52,1.52].forEach(function(z){
+  var tire=part(new THREE.TorusGeometry(0.82,0.24,10,28),dark,0,1.06,z);tire.rotation.y=Math.PI/2;
+  for(var side=-1;side<=1;side+=2){var ring=part(new THREE.TorusGeometry(0.82,0.065,8,28),neon,side*0.23,1.06,z);ring.rotation.y=Math.PI/2;}
+  part(sphere,shell,0,1.65,z,0.42,0.38,0.91);
+ });
+ for(var side=-1;side<=1;side+=2){
+  var points=[new THREE.Vector3(side*0.36,1.68,-1.7),new THREE.Vector3(side*0.58,1.28,-0.65),new THREE.Vector3(side*0.59,0.82,0.5),new THREE.Vector3(side*0.36,1.55,1.5)];
+  part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),20,0.055,6,false),neon,0,0,0);
+ }
+ var rider=part(sphere,dark,0,1.85,-0.15,0.42,0.43,0.87);rider.rotation.x=-0.35;
+ part(sphere,shell,0,2.13,0.65,0.35,0.36,0.42);
+ part(new THREE.BoxGeometry(0.49,0.09,0.13),neon,0,2.16,1.02);
+ for(var side=-1;side<=1;side+=2){var arm=part(sphere,dark,side*0.36,1.8,0.62,0.13,0.15,0.62);arm.rotation.x=0.25;}
+ var glow=part(new THREE.SphereGeometry(0.35,10,8),neon,0,0.65,-2.4);glow.visible=false;
+ var flame=part(new THREE.ConeGeometry(0.42,2.4,10),new THREE.MeshBasicMaterial({color:color}),0,1.05,-3.3);flame.rotation.x=-Math.PI/2;flame.visible=false;
+ var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28}));sh.rotation.x=-Math.PI/2;sh.position.y=0.08;g.add(sh);
+ g.userData={tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh,neon:neon};scene.add(g);return g;
 }
 var carMeshes=CREW.map(carMesh);
 // Pooled world-space smoke and sparks: no per-frame mesh allocation.
@@ -478,9 +485,9 @@ function onPeers(ch){
   ch.left.forEach(function(p){ var r=remotes[p.peer]; if(r){ scene.remove(r.mesh); delete remotes[p.peer]; } });
   ch.joined.concat(ch.updated).forEach(function(p){
     if (p.kind!=='viewer') return;
-    if (p.isMe && p.sameTab){ if(!myPeer){ myPeer=p.peer; carMeshes[0].userData.body.material.color.setHex(CREW[hashCol(myPeer)]); } return; }
+    if (p.isMe && p.sameTab){ if(!myPeer){ myPeer=p.peer;  } return; }
     var q=p.presence||{}, r=remotes[p.peer], first=!r, s=q.s, race=num(q.r,0);
-    if (first){ r=remotes[p.peer]={mesh:carMesh(CREW[hashCol(String(p.peer))]),x:0,z:0,y:0,tx:0,tz:0,ty:0,h:0,v:0,drift:0,boost:0,spin:0,prog:0,rid:0,active:false,race:race,shot:Array.isArray(s)?num(s[0],0):0,mine:Array.isArray(q.m)?num(q.m[0],0):0,kill:typeof q.k==='string'?q.k:'',key:String(p.peer)}; r.mesh.visible=false; }
+    if (first){ r=remotes[p.peer]={mesh:carMesh(0xffd323),x:0,z:0,y:0,tx:0,tz:0,ty:0,h:0,v:0,drift:0,boost:0,spin:0,prog:0,rid:0,active:false,race:race,shot:Array.isArray(s)?num(s[0],0):0,mine:Array.isArray(q.m)?num(q.m[0],0):0,kill:typeof q.k==='string'?q.k:'',key:String(p.peer)}; r.mesh.visible=false; }
     if (typeof q.x==='number'){
       r.tx=num(q.x,0); r.tz=num(q.z,0); r.ty=num(q.y,0); r.h=num(q.h,0); r.v=clamp(num(q.v,0),0,80); r.drift=clamp(num(q.d,0),-1,1); r.boost=q.b?1:0; r.spin=q.sp?1:0; r.prog=num(q.p,0); r.rid=num(q.rr,0);
       if (!r.active){ r.x=r.tx; r.z=r.tz; r.y=r.ty; } r.active=true;
@@ -628,7 +635,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v91 – PINK NEON GRID'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v92 – LIGHT CYCLES'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -644,9 +651,9 @@ function drawMap(){
   mapC.clearRect(0,0,220,220); mapC.beginPath();
   for (var i=0;i<=N;i+=6){ var p=P[i%N], px=mb.ox+(p.x-mb.x)*mb.s, pz=mb.oz+(p.z-mb.z)*mb.s; if(i) mapC.lineTo(px,pz); else mapC.moveTo(px,pz); }
   mapC.lineWidth=7; mapC.strokeStyle='rgba(244,234,214,.85)'; mapC.stroke();
-  for (i=1;i<world.cars.length;i++) mapDot(world.cars[i].x,world.cars[i].z,'#'+carMeshes[i].userData.body.material.color.getHexString(),7,false);
-  for (var k in remotes) if (inRace(remotes[k])) mapDot(remotes[k].x,remotes[k].z,'#'+remotes[k].mesh.userData.body.material.color.getHexString(),8,false);
-  mapDot(world.player.x,world.player.z,'#'+carMeshes[0].userData.body.material.color.getHexString(),9,true);
+  for (i=1;i<world.cars.length;i++) mapDot(world.cars[i].x,world.cars[i].z,'#'+carMeshes[i].userData.neon.color.getHexString(),7,false);
+  for (var k in remotes) if (inRace(remotes[k])) mapDot(remotes[k].x,remotes[k].z,'#'+remotes[k].mesh.userData.neon.color.getHexString(),8,false);
+  mapDot(world.player.x,world.player.z,'#'+carMeshes[0].userData.neon.color.getHexString(),9,true);
 }
 requestAnimationFrame(frame);
 })();
