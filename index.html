@@ -155,7 +155,7 @@ function stepCar(c, inp, dt, world){
     var target = inp.brake ? 10 : top;
     c.v += (target-c.v)*(c.boost>0?5.5:3.4)*dt;
     var sf = clamp(c.v/20,0,1), rate;
-    if(inp.drift && !c.wasDrift){ c.hopV=4.5; c.hop=Math.min(c.hop,0.35); c.holdDrift=0; c.exitDrift=0; }
+    if(inp.drift && !c.wasDrift){ c.hopV=6.4; c.hop=Math.min(c.hop,0.35); c.holdDrift=0; c.exitDrift=0; }
     c.holdDrift=inp.drift?(c.holdDrift||0)+dt:0;
     c.wasDrift=!!inp.drift;
     if (inp.drift && c.holdDrift>=0.18 && !c.drift && Math.abs(inp.steer)>0.15 && c.v>18) { c.drift = inp.steer>0?1:-1; c.driftSteerDir=0; c.driftSwitches=0; }
@@ -178,7 +178,7 @@ function stepCar(c, inp, dt, world){
   c.idx=raw; c.prog=c.lap*N+raw;
   var q2=P[raw], n=NR[raw], lat=(c.x-q2.x)*n.x+(c.z-q2.z)*n.z, lim=HW+0.4;
   if (Math.abs(lat)>lim){ var ex=lat-(lat>0?lim:-lim); c.x-=n.x*ex; c.z-=n.z*ex; c.v*=(1-1.6*dt); }
-  c.y = surfaceAt(raw,c.x,c.z); if(c.hopV || c.hop>0){ c.hopV-=24*dt; c.hop=Math.max(0,c.hop+c.hopV*dt); if(c.hop===0 && c.hopV<0) c.hopV=0; }
+  c.y = surfaceAt(raw,c.x,c.z); if(c.hopV || c.hop>0){ c.hopV-=34*dt; c.hop=Math.max(0,c.hop+c.hopV*dt); if(c.hop===0 && c.hopV<0) c.hopV=0; }
   // items
   if (!c.item) for (var k=0;k<world.boxes.length;k++){ var bx=world.boxes[k]; if(bx.t<=0){ var ddx=c.x-bx.x, ddz=c.z-bx.z; if(ddx*ddx+ddz*ddz<14){ bx.t=4; c.item = rnd()<0.7?'SKOTT':'BOOST'; c.fireT=1+rnd()*2; } } }
   if (inp.fire!==null && c.item && c.spin<=0){
@@ -571,7 +571,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v28 – TAP HOP HOLD DRIFT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v29 – HIGHER HOP'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
