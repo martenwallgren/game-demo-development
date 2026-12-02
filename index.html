@@ -86,7 +86,7 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI; return a; }
 
 // ---------- track (pure data, shared by sim and renderer) ----------
-var N = 600, HW = 9, LAPS = 3;
+var N = 600, HW = 12, LAPS = 3;
 var ctrl = [[0,0,0],[120,0,-20],[220,6,-90],[240,14,-200],[160,18,-280],[40,10,-260],[-40,4,-180],[-140,0,-200],[-230,0,-130],[-220,8,-20],[-130,12,40],[-60,4,30]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
@@ -475,10 +475,10 @@ function frame(t){
   aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT' && !(rearMode===1&&Math.abs(aimAng)>Math.PI/2); if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
   // camera
   camH += wrapA(pl.h-camH)*Math.min(1,5*dt);
-  var portrait=cam.aspect<1, dist=portrait?14:10.5, fov=(portrait?90:72)+12*clamp(pl.v/MAXV,0,1.2)+(pl.boost>0?9:0);
+  var portrait=cam.aspect<1, dist=portrait?11.5:8.2, fov=(portrait?82:64)+10*clamp(pl.v/MAXV,0,1.2)+(pl.boost>0?8:0);
   if (Math.abs(cam.fov-fov)>0.2){ cam.fov+=(fov-cam.fov)*Math.min(1,6*dt); cam.updateProjectionMatrix(); }
-  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+4.8, pl.z-Math.cos(camH)*dist);
-  cam.lookAt(pl.x+Math.sin(camH)*8.5, pl.y+1.5, pl.z+Math.cos(camH)*8.5);
+  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+3.5, pl.z-Math.cos(camH)*dist);
+  cam.lookAt(pl.x+Math.sin(camH)*15, pl.y+1.0, pl.z+Math.cos(camH)*15);
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
   // hud
   var rk2=rank(); elPos.textContent=(state==='done'?finishPos:rk2)+'/'+total;
@@ -489,7 +489,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v14 – PORTRAIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v15 – MARIO KART CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
