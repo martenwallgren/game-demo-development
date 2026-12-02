@@ -72,7 +72,6 @@
   </ul>
   <p id="rot">Vrid telefonen till liggande läge.</p>
   <button id="ctl">Styrning: tumme</button>
-  <button id="rear" class="opt">Bakåt: backspegel och skott</button>
   <button id="go">Kör mot bottar</button>
   <p id="net">Online: ansluter…</p>
   <button id="share">Dela länk till rummet</button>
@@ -408,7 +407,7 @@ db.addEventListener('pointerup',dend); db.addEventListener('pointercancel',dend)
 var ib=document.getElementById('item'), ix0=0, iy0=0, iid=null;
 ib.addEventListener('pointerdown',function(e){ iid=e.pointerId; ix0=e.clientX; iy0=e.clientY; aimAng=0; try{ib.setPointerCapture(iid);}catch(_){} e.preventDefault(); });
 ib.addEventListener('pointermove',function(e){ if(e.pointerId!==iid) return; var dx=e.clientX-ix0, dy=e.clientY-iy0; aimAng=(dx*dx+dy*dy>144)?Math.atan2(dx,-dy):0; });
-ib.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=null; inp.fire=aimAng||0; inp.mine=rearMode===1&&Math.abs(inp.fire)>Math.PI/2; aimAng=null; });
+ib.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=null; inp.fire=aimAng||0; inp.mine=false; aimAng=null; });
 ib.addEventListener('pointercancel',function(){ iid=null; aimAng=null; });
 window.addEventListener('keydown',function(e){ keys[e.code]=true; if(e.code==='KeyE'||e.code==='Enter') inp.fire=0; if(e.code==='Space'||e.code.indexOf('Arrow')===0) e.preventDefault(); });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
@@ -455,7 +454,6 @@ function startRace(onl, id){
   world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; startBoostReady=false; countT=3; document.getElementById('startNumber').textContent='3'; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
-document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
 document.getElementById('quit').addEventListener('click',function(){ if(state==='menu') return; state='menu'; online=false; elCount.style.display='none'; msg.textContent='Loppet avslutat.'; ov.style.display='flex'; if(room) room.presence({x:null,rr:null}).catch(function(){}); });
 goOn.addEventListener('click',function(){ if(!room) return; var id=Math.max(Date.now(),curRace+1); for (var rk0 in remotes) id=Math.max(id,remotes[rk0].race+1); room.presence({r:id}).catch(function(){}); startRace(true,id); });
 function updateStatus(){
@@ -588,7 +586,7 @@ function frame(t){
   for (i=0;i<shotMeshes.length;i++){ var s=world.shots[i]; shotMeshes[i].visible=!!s; if(s) shotMeshes[i].position.set(s.x,s.y,s.z); }
   while (mineMeshes.length<world.mines.length){ var mg=new THREE.Group(), mt=new THREE.Mesh(mineTopGeo,mineTopMat); mt.position.y=1.1; mg.add(new THREE.Mesh(mineGeo,mineMat)); mg.add(mt); scene.add(mg); mineMeshes.push(mg); }
   for (i=0;i<mineMeshes.length;i++){ var mn2=world.mines[i]; mineMeshes[i].visible=!!mn2; if(mn2){ mineMeshes[i].position.set(mn2.x,mn2.y-0.1,mn2.z); mineMeshes[i].children[1].visible=(t%400)<200; } }
-  aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT' && !(rearMode===1&&Math.abs(aimAng)>Math.PI/2); if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
+  aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT'; if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
   // camera
   camH += wrapA(pl.h-camH)*(1-Math.exp(-3.8*dt));
   var portrait=cam.aspect<1, dist=portrait?19:12.8, fov=portrait?92:70;
@@ -607,11 +605,11 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v64 – SHOT ONLY PICKUPS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v65 – FULL CIRCLE AIM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
-  var on=rearMode===0 && aimAng!==null && state==='race' && mirR!==false;
+  var on=aimAng!==null && state==='race' && mirR!==false;
   mirEl.style.display=on?'block':'none'; if (!on) return;
   if (!mirR){ try{ mirR=new THREE.WebGLRenderer({canvas:mirEl,antialias:false}); mirR.setPixelRatio(1); mirR.setSize(300,104,false); }catch(e){ mirR=false; mirEl.style.display='none'; return; } }
   var fx=Math.sin(pl.h), fz=Math.cos(pl.h);
