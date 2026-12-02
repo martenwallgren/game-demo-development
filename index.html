@@ -147,6 +147,11 @@ function poseOnRoad(m,c,dt){
   var targetQ=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,forward));
   if(m.userData.poseCar!==c){m.quaternion.copy(targetQ);m.userData.poseCar=c;} else m.quaternion.slerp(targetQ,1-Math.exp(-11*dt));
   m.position.set(x,y+(c.hop||0)+0.22,z);
+  var shadow=m.userData.shadow;
+  shadow.position.set(0,0.07,0);
+  shadow.position.add(new THREE.Vector3(0,-((c.hop||0)+0.22),0).applyQuaternion(m.quaternion.clone().invert()));
+  shadow.quaternion.copy(m.quaternion).invert().multiply(targetQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2));
+  shadow.material.opacity=0.28/(1+0.22*(c.hop||0));
 }
 // ---------- simulation (no rendering in here) ----------
 var MAXV = 62; // Arcade racing speed
@@ -325,7 +330,7 @@ function carMesh(color){
   var glow=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshBasicMaterial({color:0x66ccff})); glow.position.set(0,0.5,-2.3); glow.visible=false; tilt.add(glow);
   var flame=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.4,10),new THREE.MeshBasicMaterial({color:0xffa53a})); flame.rotation.x=-Math.PI/2; flame.position.set(0,0.95,-3.3); flame.visible=false; tilt.add(flame);
   var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28})); sh.rotation.x=-Math.PI/2; sh.position.y=0.08; g.add(sh);
-  g.userData={tilt:tilt,glow:glow,flame:flame,body:body}; scene.add(g); return g;
+  g.userData={tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh}; scene.add(g); return g;
 }
 var carMeshes=CREW.map(carMesh);
 // Pooled world-space smoke and sparks: no per-frame mesh allocation.
@@ -591,7 +596,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v45 – RESTORED LARGE DRIFT BUTTON'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v46 – GROUNDED HOP SHADOW'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
