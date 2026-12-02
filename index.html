@@ -208,8 +208,8 @@ function stepCar(c, inp, dt, world){
   if (Math.abs(lat)>lim){ var ex=lat-(lat>0?lim:-lim); c.x-=n.x*ex; c.z-=n.z*ex; c.v*=(1-1.6*dt); }
   c.y = surfaceAt(raw,c.x,c.z); if(c.hopV || c.hop>0){ c.hopV-=68*dt; c.hop=Math.max(0,c.hop+c.hopV*dt); if(c.hop===0 && c.hopV<0) c.hopV=0; }
   // items
-  if (!c.item) for (var k=0;k<world.boxes.length;k++){ var bx=world.boxes[k]; if(bx.t<=0){ var ddx=c.x-bx.x, ddz=c.z-bx.z; if(ddx*ddx+ddz*ddz<14){ bx.t=4; c.item = 'BOOST'; c.fireT=1+rnd()*2; } } }
-  if (inp.fire!==null && c.item==='BOOST' && c.spin<=0){
+  if (!c.item) for (var k=0;k<world.boxes.length;k++){ var bx=world.boxes[k]; if(bx.t<=0){ var ddx=c.x-bx.x, ddz=c.z-bx.z; if(ddx*ddx+ddz*ddz<14){ bx.t=4; c.item = rnd()<0.7?'SKOTT':'BOOST'; c.fireT=1+rnd()*2; } } }
+  if (inp.fire!==null && c.item && c.spin<=0){
     if (c.item==='BOOST') c.boost=1.4;
     else if (inp.mine){ var mq=P[c.idx], mnn=NR[c.idx], mn={s:c.idx-2,lat:(c.x-mq.x)*mnn.x+(c.z-mq.z)*mnn.z,life:20,arm:1.2,owner:c,id:''}; shotPos(mn); world.mines.push(mn); if(!c.isBot) world.mined=mn; }
     else { var fh=c.h-inp.fire, fx=Math.sin(fh), fz=Math.cos(fh), ft=TN[c.idx], fn=NR[c.idx], al=fx*ft.x+fz*ft.z, sd=al>=0?1:-1;
@@ -478,10 +478,10 @@ function onPeers(ch){
     if (!first && race>r.race && race>curRace) startRace(true,race);
     if (race) r.race=race;
     if (Array.isArray(s)){ var sid=num(s[0],0);
-      if (false && !first && sid!==r.shot && online && state==='race') { var rs={s:num(s[1],0),lat:clamp(num(s[2],0),-HW,HW),vs:clamp(num(s[3],110),-130,130),vl:clamp(num(s[4],0),-130,130),life:2.6,owner:r}; shotPos(rs); world.shots.push(rs); }
+      if (!first && sid!==r.shot && online && state==='race') { var rs={s:num(s[1],0),lat:clamp(num(s[2],0),-HW,HW),vs:clamp(num(s[3],110),-130,130),vl:clamp(num(s[4],0),-130,130),life:2.6,owner:r}; shotPos(rs); world.shots.push(rs); }
       r.shot=sid; }
     if (Array.isArray(q.m)){ var mid=num(q.m[0],0);
-      if (false && !first && mid!==r.mine && online && state==='race'){ var rm={s:num(q.m[1],0),lat:clamp(num(q.m[2],0),-HW,HW),life:20,arm:0,owner:r,id:r.key+'-'+mid}; shotPos(rm); world.mines.push(rm); }
+      if (!first && mid!==r.mine && online && state==='race'){ var rm={s:num(q.m[1],0),lat:clamp(num(q.m[2],0),-HW,HW),life:20,arm:0,owner:r,id:r.key+'-'+mid}; shotPos(rm); world.mines.push(rm); }
       r.mine=mid; }
     if (typeof q.k==='string' && q.k!==r.kill){ r.kill=q.k; if (!first) for (var mi=world.mines.length-1;mi>=0;mi--) if (world.mines[mi].id===q.k) world.mines.splice(mi,1); }
   });
@@ -607,7 +607,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v62 – CLEAR ROAD SURFACE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v63 – AIMED WEAPONS RESTORED'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
