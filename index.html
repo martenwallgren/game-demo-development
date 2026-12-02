@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tornstäderna – kördemo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 <style>
   html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#080f20; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color:#080f1c; }
   * { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
@@ -34,7 +35,7 @@
   #share { margin-bottom:8px; background:#153149 !important; font-size:15px !important; } #go, #goOnline, #share { width:100%; border:0; border-radius:12px; padding:14px; font-size:18px; font-weight:900; background:#087dba; color:#fff; }
   #goOnline { background:#2a9d8f; } #goOnline:disabled { opacity:.4; } #net { font-size:13px; margin:12px 0 6px; }
   .opt { width:100%; border:0; border-radius:12px; padding:11px; margin-bottom:8px; font-size:15px; font-weight:900; background:#153149; color:#fff; }
-  #startNumber { position:absolute; left:50%; top:43%; transform:translate(-50%,-50%); font-size:clamp(72px,18vh,160px); line-height:1; font-style:italic; color:#ffc83d; -webkit-text-stroke:3px white; text-shadow:4px 5px 0 #755018,0 6px 12px #0005; }
+  #startNumber { position:absolute; left:50%; top:43%; transform:translate(-50%,-50%); font-family:'Orbitron', 'Courier New', monospace; font-weight:900; font-size:clamp(72px,18vh,160px); line-height:1; font-style:normal; letter-spacing:0.06em; color:#bafffa; -webkit-text-stroke:1px #16f5e5; text-shadow:0 0 8px #16f5e5,0 0 24px #16f5e599,0 0 48px #16f5e544; }
   .startlights { position:absolute; right:16%; top:15%; display:flex; gap:5px; padding:7px; border-radius:12px; background:#202329; border:3px solid #565b62; box-shadow:0 6px 20px #0006; }
   .startlights span { width:clamp(16px,3.2vw,40px); aspect-ratio:1; border-radius:50%; background:#41454a; border:3px solid #111; }
   #count[data-light='red'] span:nth-child(1){background:#ff3030;box-shadow:0 0 20px #ff3030;}
@@ -628,7 +629,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v94 – DOUBLE GRID'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v95 – DIGITAL COUNTDOWN'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
