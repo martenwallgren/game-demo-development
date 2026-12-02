@@ -567,9 +567,7 @@ function frame(t){
   for (i=0;i<mineMeshes.length;i++){ var mn2=world.mines[i]; mineMeshes[i].visible=!!mn2; if(mn2){ mineMeshes[i].position.set(mn2.x,mn2.y-0.1,mn2.z); mineMeshes[i].children[1].visible=(t%400)<200; } }
   aim.visible = aimAng!==null && !!pl.item && pl.item==='SKOTT' && !(rearMode===1&&Math.abs(aimAng)>Math.PI/2); if (aim.visible){ aim.position.set(pl.x,pl.y,pl.z); aim.rotation.y=pl.h-aimAng; }
   // camera
-  var camTurn=pl.lastTurnRate||0;
-  var camTarget=pl.h-camTurn*0.065;
-  camH += wrapA(camTarget-camH)*(1-Math.exp(-10*dt));
+  camH += wrapA(pl.h-camH)*(1-Math.exp(-3.8*dt));
   var portrait=cam.aspect<1, dist=portrait?11.5:12.8, fov=portrait?82:70;
   if (cam.fov!==fov){ cam.fov=fov; cam.updateProjectionMatrix(); }
   cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+7.0, pl.z-Math.cos(camH)*dist);
@@ -584,7 +582,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v37 – RESPONSIVE CHASE CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v38 – RESTORED CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
