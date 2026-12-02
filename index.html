@@ -157,7 +157,7 @@ function stepCar(c, inp, dt, world){
     var target = inp.brake ? 10 : top;
     c.v += (target-c.v)*(c.boost>0?5.5:3.4)*dt;
     var sf = clamp(c.v/20,0,1), rate;
-    if(inp.drift && !c.wasDrift){ c.hopV=12.8; c.hop=Math.min(c.hop,0.35); c.holdDrift=0; c.exitDrift=0; }
+    if(inp.hopPending>0 || (inp.drift && !c.wasDrift)){ if(inp.hopPending>0) inp.hopPending--; c.hopV=12.8; c.hop=Math.min(c.hop,0.35); c.holdDrift=0; c.exitDrift=0; }
     c.holdDrift=inp.drift?(c.holdDrift||0)+dt:0;
     c.wasDrift=!!inp.drift;
     if (inp.drift && c.holdDrift>=0.18 && !c.drift && Math.abs(inp.steer)>0.15 && c.v>18) { c.drift = inp.steer>0?1:-1; c.driftSteerDir=0; c.driftSwitches=0; }
@@ -373,10 +373,16 @@ lz.addEventListener('pointermove',function(e){ if(e.pointerId!==jid) return; var
   var sx=clamp(dx/50,-1,1), mag=Math.abs(sx); tSteer=(sx<0?-1:1)*Math.pow(clamp((mag-0.05)/0.95,0,1),1.45); tBrake=dy>30; jk.style.left=(jx+dx)+'px'; jk.style.top=(jy+dy)+'px'; });
 function jend(e){ if(e.pointerId!==jid) return; jid=null; tSteer=0; tBrake=false; jb.style.display=jk.style.display='none'; }
 lz.addEventListener('pointerup',jend); lz.addEventListener('pointercancel',jend);
-var db=document.getElementById('drift'), tDrift=false, did=null;
-db.addEventListener('pointerdown',function(e){ if(did!==null) return; did=e.pointerId; tDrift=true; db.classList.add('on'); try{db.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); });
-function dend(e){ if(e.pointerId!==did) return; did=null; tDrift=false; db.classList.remove('on'); }
-db.addEventListener('pointerup',dend); db.addEventListener('pointercancel',dend);
+var db=document.getElementById('drift'), tDrift=false, did=null, driftTouch=null;
+function queueHop(){ inp.hopPending=Math.min(3,(inp.hopPending||0)+1); }
+function driftOn(){ tDrift=true; queueHop(); db.classList.add('on'); }
+function driftOff(){ tDrift=false; db.classList.remove('on'); }
+db.addEventListener('touchstart',function(e){ if(driftTouch===null && e.changedTouches.length){ driftTouch=e.changedTouches[0].identifier; driftOn(); } if(e.cancelable)e.preventDefault(); },{passive:false});
+function driftTouchEnd(e){ for(var j=0;j<e.changedTouches.length;j++) if(e.changedTouches[j].identifier===driftTouch){ driftTouch=null; driftOff(); break; } }
+db.addEventListener('touchend',driftTouchEnd); db.addEventListener('touchcancel',driftTouchEnd);
+db.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch'||did!==null) return; did=e.pointerId; driftOn(); try{db.setPointerCapture(did);}catch(_){} e.preventDefault(); });
+function dend(e){ if(e.pointerId!==did) return; did=null; driftOff(); }
+db.addEventListener('pointerup',dend); db.addEventListener('pointercancel',dend); db.addEventListener('lostpointercapture',dend);
 var ib=document.getElementById('item'), ix0=0, iy0=0, iid=null;
 ib.addEventListener('pointerdown',function(e){ iid=e.pointerId; ix0=e.clientX; iy0=e.clientY; aimAng=0; try{ib.setPointerCapture(iid);}catch(_){} e.preventDefault(); });
 ib.addEventListener('pointermove',function(e){ if(e.pointerId!==iid) return; var dx=e.clientX-ix0, dy=e.clientY-iy0; aimAng=(dx*dx+dy*dy>144)?Math.atan2(dx,-dy):0; });
@@ -423,7 +429,7 @@ function startRace(onl, id){
   online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
-  world=newWorld(onl,slot,cnt); tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; ov.style.display='none'; elCount.style.display='flex';
+  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
@@ -576,7 +582,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v34 – DRIFT SPEED REWARD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v35 – MULTITOUCH HOP'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
