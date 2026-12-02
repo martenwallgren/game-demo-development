@@ -379,7 +379,7 @@ aimBar.rotation.x=-Math.PI/2; aimBar.position.set(0,0.3,10); aim.add(aimBar); ai
 // ---------- input ----------
 var rearMode=0, inp={steer:0,brake:false,drift:false,fire:null,mine:false}, keys={}, aimAng=null;
 var lz=document.getElementById('leftZone'), jb=document.getElementById('joyBase'), jk=document.getElementById('joyKnob'), jid=null, jx=0, jy=0, tSteer=0, tBrake=false;
-lz.addEventListener('pointerdown',function(e){ if(jid!==null) return; jid=e.pointerId; jx=e.clientX; jy=e.clientY; try{lz.setPointerCapture(jid);}catch(_){}
+lz.addEventListener('pointerdown',function(e){ if(state==='count' && countT<=1.5 && countT>=1.05) startBoostReady=true; if(jid!==null) return; jid=e.pointerId; jx=e.clientX; jy=e.clientY; try{lz.setPointerCapture(jid);}catch(_){}
   jb.style.display=jk.style.display='block'; jb.style.left=jk.style.left=jx+'px'; jb.style.top=jk.style.top=jy+'px'; e.preventDefault(); });
 lz.addEventListener('pointermove',function(e){ if(e.pointerId!==jid) return; var dx=clamp(e.clientX-jx,-50,50), dy=clamp(e.clientY-jy,-50,50);
   var sx=clamp(dx/50,-1,1), mag=Math.abs(sx); tSteer=(sx<0?-1:1)*Math.pow(clamp((mag-0.05)/0.95,0,1),1.45); tBrake=dy>30; jk.style.left=(jx+dx)+'px'; jk.style.top=(jy+dy)+'px'; });
@@ -430,6 +430,7 @@ function readInput(){
 }
 
 // ---------- game loop ----------
+var startBoostReady=false;
 var world=newWorld(), state='menu', countT=0, acc=0, last=0, camH=world.player.h, finishPos=0;
 var elPos=document.getElementById('pos'), elLap=document.getElementById('lap'), elCount=document.getElementById('count'), ov=document.getElementById('overlay'), msg=document.getElementById('msg'), go=document.getElementById('go');
 var netEl=document.getElementById('net'), goOn=document.getElementById('goOnline');
@@ -441,7 +442,7 @@ function startRace(onl, id){
   online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
-  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; document.getElementById('startNumber').textContent='3'; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
+  world=newWorld(onl,slot,cnt); inp.hopPending=0; tiltZero=null; tiltSteer=0; tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; startBoostReady=false; countT=3; document.getElementById('startNumber').textContent='3'; elCount.dataset.light='red'; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
@@ -540,7 +541,7 @@ var NONE={steer:0,brake:true,drift:false,fire:null};
 function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
-  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>1.5?'red':countT>0?'yellow':'green'; document.getElementById('startNumber').textContent=countT>0?Math.ceil(countT):'KÖR!'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0) state='race'; }
+  if (state==='count'){ countT-=dt; elCount.dataset.light=countT>1.5?'red':countT>0?'yellow':'green'; document.getElementById('startNumber').textContent=countT>0?Math.ceil(countT):'KÖR!'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0){ state='race'; if(startBoostReady){ world.player.boost=1.8; startBoostReady=false; } } }
   if (state==='race'||state==='done'){
     if (countT>-0.6){ countT-=dt; if(countT<=-0.6) elCount.style.display='none'; }
     readInput(); acc+=dt;
@@ -596,7 +597,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v46 – GROUNDED HOP SHADOW'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v47 – TIMED START BOOST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
