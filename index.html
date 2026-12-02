@@ -87,11 +87,11 @@ function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI
 
 // ---------- track (pure data, shared by sim and renderer) ----------
 var N = 600, HW = 12, LAPS = 3;
-var ctrl = [[0,0,0],[120,0,-20],[220,6,-90],[240,14,-200],[160,18,-280],[40,10,-260],[-40,4,-180],[-140,0,-200],[-230,0,-130],[-220,8,-20],[-130,12,40],[-60,4,30]]
+var ctrl = [[0,2,0],[120,2,0],[210,8,-35],[245,12,-115],[215,12,-195],[130,8,-230],[10,3,-230],[-90,5,-255],[-180,12,-230],[-230,14,-155],[-220,12,-70],[-150,6,-10],[-70,2,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
-var P = [], TN = [], NR = [];
+var P = [], TN = [], NR = [], BANK = [];
 for (var i=0;i<N;i++){ var p = sp[i].clone(); p.y = Math.max(p.y,0)+0.05; P.push(p); }
 for (i=0;i<N;i++){
   var a = P[(i+N-1)%N], b = P[(i+1)%N];
@@ -99,11 +99,18 @@ for (i=0;i<N;i++){
   TN.push({x:tx,z:tz}); NR.push({x:-tz,z:tx});
 }
 
+// Smooth banking based on signed curvature; outside edge rises.
+for (var i=0;i<N;i++){
+  var a=TN[(i+N-10)%N], b=TN[(i+10)%N];
+  var bend=a.x*b.z-a.z*b.x;
+  BANK.push(-clamp(bend*1.25,-0.36,0.36));
+}
+function roadY(i,lat){ return P[i].y+Math.abs(BANK[i])*HW+BANK[i]*lat; }
 // ---------- simulation (no rendering in here) ----------
 var MAXV = 62; // Arcade racing speed
 function makeCar(k, isBot){
   var idx = 2 + k*5, lat = (k%2?3.5:-3.5);
-  return { x:P[idx].x+NR[idx].x*lat, z:P[idx].z+NR[idx].z*lat, y:P[idx].y, h:Math.atan2(TN[idx].x,TN[idx].z),
+  return { x:P[idx].x+NR[idx].x*lat, z:P[idx].z+NR[idx].z*lat, y:roadY(idx,lat), h:Math.atan2(TN[idx].x,TN[idx].z),
     v:0, idx:idx, lap:0, prog:idx, drift:0, charge:0, driftSteerDir:0, driftSwitches:0, hop:0, hopV:0, boost:0, spin:0, item:null, isBot:isBot,
     off:(rnd()*10-5), skill:0.84+rnd()*0.12, fireT:0, done:false };
 }
@@ -119,7 +126,7 @@ function stepCar(c, inp, dt, world){
       if (!inp.drift || c.v<12){
         if (c.charge>2.4) { c.boost=2.0; c.v+=9; } else if (c.charge>1.4) { c.boost=1.45; c.v+=6; } else if (c.charge>0.6) { c.boost=0.9; c.v+=3.5; }
         c.drift=0; c.charge=0; rate = 1.7*inp.steer;
-      } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(1.0+0.42*into); }
+      } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(0.68+0.46*into); }
     } else rate = 2.25*inp.steer;
     c.h -= rate*sf*dt;
   }
@@ -133,7 +140,7 @@ function stepCar(c, inp, dt, world){
   c.idx=raw; c.prog=c.lap*N+raw;
   var q2=P[raw], n=NR[raw], lat=(c.x-q2.x)*n.x+(c.z-q2.z)*n.z, lim=HW+0.4;
   if (Math.abs(lat)>lim){ var ex=lat-(lat>0?lim:-lim); c.x-=n.x*ex; c.z-=n.z*ex; c.v*=(1-1.6*dt); }
-  c.y += (q2.y-c.y)*Math.min(1,10*dt); if(c.hopV || c.hop>0){ c.hopV-=15*dt; c.hop=Math.max(0,c.hop+c.hopV*dt); if(c.hop===0 && c.hopV<0) c.hopV=0; }
+  c.y += (roadY(raw,clamp(lat,-lim,lim))-c.y)*Math.min(1,10*dt); if(c.hopV || c.hop>0){ c.hopV-=15*dt; c.hop=Math.max(0,c.hop+c.hopV*dt); if(c.hop===0 && c.hopV<0) c.hopV=0; }
   // items
   if (!c.item) for (var k=0;k<world.boxes.length;k++){ var bx=world.boxes[k]; if(bx.t<=0){ var ddx=c.x-bx.x, ddz=c.z-bx.z; if(ddx*ddx+ddz*ddz<14){ bx.t=4; c.item = rnd()<0.7?'SKOTT':'BOOST'; c.fireT=1+rnd()*2; } } }
   if (inp.fire!==null && c.item && c.spin<=0){
@@ -145,7 +152,7 @@ function stepCar(c, inp, dt, world){
   }
 }
 var SEG=1; (function(){ var L=0; for (var i=0;i<N;i++) L+=P[i].distanceTo(P[(i+1)%N]); SEG=L/N; })();
-function shotPos(s){ var f=((s.s%N)+N)%N, i=Math.floor(f), t=f-i, a=P[i], b=P[(i+1)%N], n=NR[i]; s.x=a.x+(b.x-a.x)*t+n.x*s.lat; s.z=a.z+(b.z-a.z)*t+n.z*s.lat; s.y=a.y+(b.y-a.y)*t+1; }
+function shotPos(s){ var f=((s.s%N)+N)%N, i=Math.floor(f), t=f-i, a=P[i], b=P[(i+1)%N], n=NR[i]; s.x=a.x+(b.x-a.x)*t+n.x*s.lat; s.z=a.z+(b.z-a.z)*t+n.z*s.lat; s.y=roadY(i,s.lat)*(1-t)+roadY((i+1)%N,s.lat)*t+1; }
 function botInput(c, world){
   var t=P[(c.idx+14)%N], n=NR[(c.idx+14)%N];
   var dx=t.x+n.x*c.off-c.x, dz=t.z+n.z*c.off-c.z;
@@ -180,7 +187,7 @@ function stepWorld(world, pinp, dt){
 function newWorld(onl, slot, cnt){
   seed = 7 + Math.floor(Math.random()*1000);
   var w={cars:[],shots:[],mines:[],boxes:[],time:0,fired:null,mined:null,minehit:null};
-  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=4; c0.prog=4; c0.x=P[4].x+NR[4].x*la; c0.z=P[4].z+NR[4].z*la; c0.y=P[4].y; w.cars.push(c0); } else for (var k=0;k<6;k++) w.cars.push(makeCar(k,k>0));
+  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=4; c0.prog=4; c0.x=P[4].x+NR[4].x*la; c0.z=P[4].z+NR[4].z*la; c0.y=roadY(4,la); w.cars.push(c0); } else for (var k=0;k<6;k++) w.cars.push(makeCar(k,k>0));
   w.player=w.cars[0];
   [90,240,390,530].forEach(function(ix){ [-5,0,5].forEach(function(l){ w.boxes.push({x:P[ix].x+NR[ix].x*l,z:P[ix].z+NR[ix].z*l,y:P[ix].y,t:0}); }); });
   return w;
@@ -211,25 +218,25 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   var v=[], col=[], ix=[], roadA=new THREE.Color(0xbfa888), roadB=new THREE.Color(0xae9675), road, w=new THREE.Color(0xf4ead6), o=new THREE.Color(0xd8552b);
   for (var i=0;i<N;i++){
     road=(Math.floor(i/4)%2)?roadA:roadB; var p=P[i], n=NR[i], cb=(Math.floor(i/4)%2)?w:o, offs=[-(HW+1.4),-HW,HW,HW+1.4], cols=[cb,road,road,cb];
-    for (var k=0;k<4;k++){ v.push(p.x+n.x*offs[k], p.y, p.z+n.z*offs[k]); col.push(cols[k].r,cols[k].g,cols[k].b); }
+    for (var k=0;k<4;k++){ v.push(p.x+n.x*offs[k], roadY(i,offs[k]), p.z+n.z*offs[k]); col.push(cols[k].r,cols[k].g,cols[k].b); }
   }
   for (i=0;i<N;i++){ var a=i*4, b=((i+1)%N)*4; for (var q=0;q<3;q++) ix.push(a+q,b+q,a+q+1, a+q+1,b+q,b+q+1); }
   var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(ix); g.computeVertexNormals();
   scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
   // centre dashes
   var dv=[], di=[], dn=0;
-  for (i=0;i<N;i+=8){ for (var e=0;e<=3;e+=3){ var q=P[(i+e)%N], qn=NR[(i+e)%N]; dv.push(q.x-qn.x*0.35,q.y+0.04,q.z-qn.z*0.35, q.x+qn.x*0.35,q.y+0.04,q.z+qn.z*0.35); } di.push(dn,dn+2,dn+1, dn+1,dn+2,dn+3); dn+=4; }
+  for (i=0;i<N;i+=8){ for (var e=0;e<=3;e+=3){ var q=P[(i+e)%N], qn=NR[(i+e)%N]; dv.push(q.x-qn.x*0.35,roadY((i+e)%N,-0.35)+0.04,q.z-qn.z*0.35, q.x+qn.x*0.35,roadY((i+e)%N,0.35)+0.04,q.z+qn.z*0.35); } di.push(dn,dn+2,dn+1, dn+1,dn+2,dn+3); dn+=4; }
   var dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.Float32BufferAttribute(dv,3)); dg.setIndex(di);
   scene.add(new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:0xf4ead6,side:THREE.DoubleSide})));
   // roadside posts
   var pg=new THREE.BoxGeometry(0.6,3.4,0.6), dummy=new THREE.Object3D(), cnt=Math.floor(N/6)*2;
   var postsA=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xd8322a}),cnt/2), postsB=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xf4ead6}),cnt/2), ca=0, cbn=0;
-  for (i=0;i<Math.floor(N/6);i++){ var k6=i*6; for (var sd=-1;sd<=1;sd+=2){ dummy.position.set(P[k6].x+NR[k6].x*sd*(HW+2.6),P[k6].y+1.7,P[k6].z+NR[k6].z*sd*(HW+2.6)); dummy.updateMatrix(); if ((i+(sd>0?1:0))%2) { if(ca<cnt/2) postsA.setMatrixAt(ca++,dummy.matrix); } else { if(cbn<cnt/2) postsB.setMatrixAt(cbn++,dummy.matrix); } } }
+  for (i=0;i<Math.floor(N/6);i++){ var k6=i*6; for (var sd=-1;sd<=1;sd+=2){ dummy.position.set(P[k6].x+NR[k6].x*sd*(HW+2.6),roadY(k6,sd*(HW+2.6))+1.7,P[k6].z+NR[k6].z*sd*(HW+2.6)); dummy.updateMatrix(); if ((i+(sd>0?1:0))%2) { if(ca<cnt/2) postsA.setMatrixAt(ca++,dummy.matrix); } else { if(cbn<cnt/2) postsB.setMatrixAt(cbn++,dummy.matrix); } } }
   postsA.count=ca; postsB.count=cbn; scene.add(postsA); scene.add(postsB);
   var pm=new THREE.MeshLambertMaterial({color:0x9c4a2a});
   for (i=0;i<N;i+=25) if (P[i].y>3){ var m=new THREE.Mesh(new THREE.BoxGeometry(5,P[i].y,5),pm); m.position.set(P[i].x,P[i].y/2-0.3,P[i].z); scene.add(m); }
   var line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,2.5),new THREE.MeshBasicMaterial({color:0x1d1a17}));
-  line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,P[0].y+0.06,P[0].z); scene.add(line);
+  line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,roadY(0,0)+0.06,P[0].z); scene.add(line);
   // awnings over the bazaar stretch
   var am=new THREE.MeshLambertMaterial({color:0xe2603a,side:THREE.DoubleSide});
   for (i=250;i<=310;i+=12){ var aw=new THREE.Mesh(new THREE.PlaneGeometry(HW*2+10,7),am); aw.rotation.order='YXZ'; aw.rotation.y=Math.atan2(TN[i].x,TN[i].z); aw.rotation.x=-Math.PI/2+0.18; aw.position.set(P[i].x,P[i].y+10,P[i].z); scene.add(aw); }
@@ -457,7 +464,7 @@ function frame(t){
   for (i=0;i<world.cars.length;i++){ var c=world.cars[i], m=carMeshes[i], u=m.userData;
     m.position.set(c.x,c.y+c.hop,c.z); m.rotation.y=c.h;
     u.tilt.rotation.y = c.spin>0 ? c.spin*14 : -c.drift*0.42;
-    u.tilt.rotation.z = c.drift*0.08;
+    u.tilt.rotation.z = Math.atan(BANK[c.idx])+c.drift*0.08;
     u.glow.visible=c.drift!==0; if(c.drift) u.glow.material.color.setHex(c.charge>2.4?0xff4fa3:(c.charge>1.4?0xffa53a:(c.charge>0.6?0x66ccff:0xffffff)));
     u.flame.visible=c.boost>0; if(c.boost>0) u.flame.scale.z=0.8+Math.random()*0.5;
   }
@@ -489,7 +496,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v18 – STABLE CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v19 – BANKED DRIFT CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
