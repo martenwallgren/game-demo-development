@@ -435,7 +435,7 @@ var tiltLane=0;
 function roadAssist(c,lane){ var j=(c.idx+12)%N, dx=P[j].x+NR[j].x*lane-c.x, dz=P[j].z+NR[j].z*lane-c.z; return clamp(-wrapA(Math.atan2(dx,dz)-c.h)*2.4,-1,1); }
 function readInput(){
   var ks=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
-  inp.steer=ks||(tiltMode?tiltSteer:tSteer); inp.brake=(tiltMode?jid!==null:tBrake)||!!(keys.ArrowDown||keys.KeyS); inp.drift=tDrift||!!keys.Space;
+  inp.steer=ks||(tiltMode?tiltSteer:tSteer); inp.brake=aimAng===null && ((tiltMode?jid!==null:tBrake)||!!(keys.ArrowDown||keys.KeyS)); inp.drift=tDrift||!!keys.Space;
 }
 
 // ---------- game loop ----------
@@ -615,7 +615,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v66 – ROAD FOLLOWING AIM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v67 – AIM WITHOUT BRAKING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
