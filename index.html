@@ -184,14 +184,14 @@ function stepCar(c, inp, dt, world){
       if (!inp.drift || c.v<12){
         var held=c.driftTime||0;
         if(held>=0.5){ var earned=Math.min(4.5,0.5+held*0.65+Math.min(2.8,c.charge)*0.45); c.boost=Math.max(c.boost,earned); }
-        c.drift=0; c.charge=0; c.exitDrift=0.45; c.exitRate=c.lastTurnRate||0; rate = 2.25*inp.steer;
+        c.drift=0; c.charge=0; c.exitDrift=0.22; c.exitRate=c.lastTurnRate||0; rate = 1.75*inp.steer;
       } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(0.68+0.78*into); }
-    } else rate = (c.hop>0.04||c.hopV>0?3.05:2.25)*inp.steer;
-    if(c.exitDrift>0){ c.exitDrift=Math.max(0,c.exitDrift-dt); if(!c.drift){ var blend=1-c.exitDrift/0.45; rate=c.exitRate*(1-blend)+2.25*inp.steer*blend; } }
+    } else rate = (c.hop>0.04||c.hopV>0?2.45:1.75)*inp.steer;
+    if(c.exitDrift>0){ c.exitDrift=Math.max(0,c.exitDrift-dt); if(!c.drift){ var blend=1-c.exitDrift/0.22; rate=c.exitRate*(1-blend)+1.75*inp.steer*blend; } }
     c.driftTime=c.drift?(c.driftTime||0)+dt:0;
     if(!c.drift && c.boost>0 && c.hop<=0.04 && c.hopV<=0){
       var boostSteer=rate*(1-0.32*boostEase);
-      rate=(c.lastTurnRate||0)+(boostSteer-(c.lastTurnRate||0))*(1-Math.exp(-14*dt));
+      rate=(c.lastTurnRate||0)+(boostSteer-(c.lastTurnRate||0))*(1-Math.exp(-24*dt));
     }
     c.lastTurnRate=rate;
     c.h -= rate*sf*dt;
@@ -403,7 +403,7 @@ var lz=document.getElementById('leftZone'), jb=document.getElementById('joyBase'
 lz.addEventListener('pointerdown',function(e){ if(state==='count' && countT<=2 && countT>0) startBoostReady=true; if(jid!==null) return; jid=e.pointerId; jx=e.clientX; jy=e.clientY; try{lz.setPointerCapture(jid);}catch(_){}
   jb.style.display=jk.style.display='block'; jb.style.left=jk.style.left=jx+'px'; jb.style.top=jk.style.top=jy+'px'; e.preventDefault(); });
 lz.addEventListener('pointermove',function(e){ if(e.pointerId!==jid) return; var dx=clamp(e.clientX-jx,-50,50), dy=clamp(e.clientY-jy,-50,50);
-  var sx=clamp(dx/50,-1,1), mag=Math.abs(sx); tSteer=(sx<0?-1:1)*Math.pow(clamp((mag-0.05)/0.95,0,1),1.45); tBrake=dy>30; jk.style.left=(jx+dx)+'px'; jk.style.top=(jy+dy)+'px'; });
+  var sx=clamp(dx/50,-1,1), mag=Math.abs(sx); tSteer=(sx<0?-1:1)*Math.pow(clamp((mag-0.08)/0.92,0,1),1.65); tBrake=dy>30; jk.style.left=(jx+dx)+'px'; jk.style.top=(jy+dy)+'px'; });
 function jend(e){ if(e.pointerId!==jid) return; jid=null; tSteer=0; tBrake=false; jb.style.display=jk.style.display='none'; }
 lz.addEventListener('pointerup',jend); lz.addEventListener('pointercancel',jend);
 var db=document.getElementById('drift'), tDrift=false, did=null, driftTouch=null;
@@ -627,7 +627,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v79 – ARCADE CIRCUIT FEEL'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v80 – PRECISE STEERING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
