@@ -477,7 +477,7 @@ function frame(t){
   camH += wrapA(pl.h-camH)*Math.min(1,5*dt);
   var portrait=cam.aspect<1, dist=portrait?11.5:8.2, fov=(portrait?82:64)+10*clamp(pl.v/MAXV,0,1.2)+(pl.boost>0?8:0);
   if (Math.abs(cam.fov-fov)>0.2){ cam.fov+=(fov-cam.fov)*Math.min(1,6*dt); cam.updateProjectionMatrix(); }
-  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+4.0, pl.z-Math.cos(camH)*dist);
+  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+7.0, pl.z-Math.cos(camH)*dist);
   cam.lookAt(pl.x+Math.sin(camH)*18, pl.y+3.4, pl.z+Math.cos(camH)*18);
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
   // hud
@@ -489,7 +489,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v16 – LOW CAR POSITION'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v17 – HIGHER CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
