@@ -100,7 +100,7 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function wrapA(a){ while(a>Math.PI) a-=2*Math.PI; while(a<-Math.PI) a+=2*Math.PI; return a; }
 
 // ---------- track (pure data, shared by sim and renderer) ----------
-var N = 600, HW = 12, LAPS = 3;
+var N = 600, HW = 18, LAPS = 3;
 var ctrl = [[0,2,0],[120,2,0],[210,8,-35],[245,12,-115],[215,12,-195],[130,8,-230],[10,3,-230],[-90,5,-255],[-180,12,-230],[-230,14,-155],[-220,12,-70],[-150,6,-10],[-70,2,0]]
   .map(function(p){ return new THREE.Vector3(p[0],p[1],p[2]); });
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
@@ -117,7 +117,7 @@ for (i=0;i<N;i++){
 for (var i=0;i<N;i++){
   var a=TN[(i+N-10)%N], b=TN[(i+10)%N];
   var bend=a.x*b.z-a.z*b.x;
-  BANK.push(-clamp(bend*1.25,-0.36,0.36));
+  BANK.push(-clamp(bend*2.0,-0.60,0.60));
 }
 function roadY(i,lat){ return P[i].y+Math.abs(BANK[i])*HW+BANK[i]*lat; }
 function surfaceAt(i,x,z){
@@ -548,7 +548,7 @@ function frame(t){
   var pl=world.player, i;
   for (i=0;i<world.cars.length;i++){ var c=world.cars[i], m=carMeshes[i], u=m.userData;
     poseOnRoad(m,c,dt);
-    var turn=c.lastTurnRate||0, slip=c.drift?-c.drift*(0.48+0.52*clamp((turn*c.drift+0.10)/1.56,0,1)):0;
+    var turn=c.lastTurnRate||0, slip=c.drift?-c.drift*(0.48+0.68*clamp((turn*c.drift+0.10)/1.56,0,1)):0;
     if(c.spin>0) u.tilt.rotation.y=c.spin*14; else u.tilt.rotation.y+=wrapA(slip-u.tilt.rotation.y)*(1-Math.exp(-7*dt));
     u.tilt.rotation.z+=(clamp(turn*0.035,-0.07,0.07)-u.tilt.rotation.z)*(1-Math.exp(-7*dt));
     u.glow.visible=c.drift!==0; if(c.drift) u.glow.material.color.setHex(c.charge>2.4?0xff4fa3:(c.charge>1.4?0xffa53a:(c.charge>0.6?0x66ccff:0xffffff)));
@@ -572,6 +572,8 @@ function frame(t){
   if (cam.fov!==fov){ cam.fov=fov; cam.updateProjectionMatrix(); }
   cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+7.0, pl.z-Math.cos(camH)*dist);
   cam.lookAt(pl.x+Math.sin(camH)*18, pl.y+(portrait?3.4:1.0), pl.z+Math.cos(camH)*18);
+  cam.userData.bankRoll=(cam.userData.bankRoll||0)+(Math.atan(BANK[pl.idx])*0.55-(cam.userData.bankRoll||0))*(1-Math.exp(-4*dt));
+  cam.rotateZ(cam.userData.bankRoll);
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
   // hud
   var rk2=rank(); elPos.textContent=(state==='done'?finishPos:rk2)+'/'+total;
@@ -582,7 +584,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v38 – RESTORED CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v39 – WIDE BANKED CIRCUIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
