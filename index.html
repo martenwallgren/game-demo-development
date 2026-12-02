@@ -20,10 +20,10 @@
   #joyBase { width:120px; height:120px; margin:-60px 0 0 -60px; border:3px solid rgba(29,26,23,.55); background:rgba(244,234,214,.25); }
   #joyKnob { width:56px; height:56px; margin:-28px 0 0 -28px; background:rgba(29,26,23,.8); }
   .btn { position:fixed; border-radius:50%; touch-action:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#f4ead6; text-align:center; }
-  #drift { right:22px; bottom:22px; width:112px; height:112px; font-size:17px; background:conic-gradient(#ff4fa3 var(--c,0%), rgba(29,26,23,.82) 0); border:4px solid #f4ead6; }
+  #drift { right:22px; bottom:22px; width:78px; height:78px; font-size:17px; background:conic-gradient(#ff4fa3 var(--c,0%), rgba(29,26,23,.82) 0); border:4px solid #f4ead6; }
   #drift.on { transform:scale(.94); }
-  #item { right:39px; bottom:150px; width:78px; height:78px; font-size:12px; background:rgba(29,26,23,.82); border:3px solid #f4ead6; opacity:.45; }
-  @media (orientation:portrait) { #item { right:22px; bottom:150px; } }
+  #item { right:22px; bottom:116px; width:78px; height:78px; font-size:12px; background:rgba(29,26,23,.82); border:3px solid #f4ead6; opacity:.45; }
+  @media (orientation:portrait) { #item { right:22px; bottom:116px; } }
   #item.has { opacity:1; background:#d8322a; }
   #overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(240,217,181,.9); padding:20px; }
   #card { max-width:440px; width:100%; background:#1d1a17; color:#f4ead6; border-radius:18px; padding:22px 22px 18px; }
@@ -591,7 +591,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v43 – LANDSCAPE BUTTON ALIGNMENT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v44 – MATCHING BUTTON SIZES'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
