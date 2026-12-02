@@ -112,7 +112,7 @@ var ctrl = [[0,10,0],[90,10,0],[150,10,0],[210,10,-35],[245,10,-115],[215,10,-19
 var curve = new THREE.CatmullRomCurve3(ctrl, true, 'catmullrom', 0.5);
 var sp = curve.getSpacedPoints(N);
 var P = [], TN = [], NR = [], BANK = [];
-for (var i=0;i<N;i++){ var p = sp[i].clone(); var u=i/N; var d=Math.min(u,1-u), flat=clamp((d-0.075)/0.065,0,1); flat=flat*flat*(3-2*flat); p.y=12+flat*100*Math.exp(-Math.pow(Math.sin(Math.PI*(u-0.25))/0.42,2)); P.push(p); }
+for (var i=0;i<N;i++){ var p = sp[i].clone(); var u=i/N; var d=Math.min(u,1-u), flat=clamp((d-0.075)/0.15,0,1); flat=flat*flat*(3-2*flat); p.y=12+flat*100*Math.exp(-Math.pow(Math.sin(Math.PI*(u-0.30))/0.42,2)); P.push(p); }
 for (i=0;i<N;i++){
   var a = P[(i+N-1)%N], b = P[(i+1)%N];
   var tx = b.x-a.x, tz = b.z-a.z, l = Math.sqrt(tx*tx+tz*tz)||1; tx/=l; tz/=l;
@@ -616,7 +616,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v71 – FLAT START STRAIGHT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v72 – GENTLE OPENING CLIMB'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
