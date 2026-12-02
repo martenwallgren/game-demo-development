@@ -161,11 +161,12 @@ function stepCar(c, inp, dt, world){
     if (inp.drift && c.holdDrift>=0.18 && !c.drift && Math.abs(inp.steer)>0.15 && c.v>18) { c.drift = inp.steer>0?1:-1; c.driftSteerDir=0; c.driftSwitches=0; }
     if (c.drift){
       if (!inp.drift || c.v<12){
-        if (c.charge>2.4) { c.boost=2.0; c.v+=9; } else if (c.charge>1.4) { c.boost=1.45; c.v+=6; } else if (c.charge>0.6) { c.boost=0.9; c.v+=3.5; }
-        c.drift=0; c.charge=0; c.exitDrift=0.25; rate = 2.25*inp.steer;
+        if (c.charge>2.4) { c.boost=2.0; } else if (c.charge>1.4) { c.boost=1.45; } else if (c.charge>0.6) { c.boost=0.9; }
+        c.drift=0; c.charge=0; c.exitDrift=0.22; c.exitRate=c.lastTurnRate||0; rate = 2.25*inp.steer;
       } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(0.68+0.46*into); }
     } else rate = (c.hop>0.04||c.hopV>0?3.05:2.25)*inp.steer;
-    if(c.exitDrift>0){ c.exitDrift-=dt; if(!c.drift) rate=2.25*inp.steer; }
+    if(c.exitDrift>0){ c.exitDrift=Math.max(0,c.exitDrift-dt); if(!c.drift){ var blend=1-c.exitDrift/0.22; rate=c.exitRate*(1-blend)+2.25*inp.steer*blend; } }
+    c.lastTurnRate=rate;
     c.h -= rate*sf*dt;
   }
   if (c.boost>0) c.boost-=dt;
@@ -538,7 +539,7 @@ function frame(t){
   var pl=world.player, i;
   for (i=0;i<world.cars.length;i++){ var c=world.cars[i], m=carMeshes[i], u=m.userData;
     poseOnRoad(m,c);
-    u.tilt.rotation.y = c.spin>0 ? c.spin*14 : -c.drift*0.42;
+    if(c.spin>0) u.tilt.rotation.y=c.spin*14; else u.tilt.rotation.y+=wrapA(-c.drift*0.42-u.tilt.rotation.y)*(1-Math.exp(-14*dt));
     u.tilt.rotation.z = 0;
     u.glow.visible=c.drift!==0; if(c.drift) u.glow.material.color.setHex(c.charge>2.4?0xff4fa3:(c.charge>1.4?0xffa53a:(c.charge>0.6?0x66ccff:0xffffff)));
     emitDriftFX(m,c,dt); u.flame.visible=c.boost>0; if(c.boost>0) u.flame.scale.z=0.8+Math.random()*0.5;
@@ -571,7 +572,7 @@ function frame(t){
   updateDriftFX(dt); renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v30 – DOUBLE HOP HEIGHT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v31 – SMOOTH DRIFT EXIT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
