@@ -77,7 +77,7 @@
   <button id="goOnline" disabled>Starta online-lopp</button>
 </div></div>
 
-<div id="raceMenu"><section><div id="raceOptions"><h2>Meny</h2><button class="opt" id="resumeRace">Fortsätt spela</button><button class="opt" id="openGarage">Garage</button><button class="opt" id="exitRace">Avsluta loppet</button></div><div id="garagePanel" hidden><h2>Garage</h2><button class="opt" id="bodyTab">Kaross</button><button class="opt" id="helmetTab">Hjälm</button><div id="bodySettings"><label>Karossfärg<input id="paintColor" type="color" value="#d8322a"></label><label>Ljushet: svart – vit<input id="paintLight" type="range" min="0" max="100" value="50"></label></div><div id="helmetSettings" hidden><label>Hjälmfärg<input id="helmetColor" type="color" value="#1d1a17"></label><label>Ljushet: svart – vit<input id="helmetLight" type="range" min="0" max="100" value="50"></label></div><button class="opt" id="garageBack">Tillbaka</button><button class="opt" id="garageResume">Fortsätt spela</button></div></section></div>
+<div id="raceMenu"><section><div id="raceOptions"><h2>Meny</h2><button class="opt" id="resumeRace">Fortsätt spela</button><button class="opt" id="openGarage">Garage</button><button class="opt" id="exitRace">Avsluta loppet</button></div><div id="garagePanel" hidden><h2>Garage</h2><button class="opt" id="bodyTab">Kaross</button><button class="opt" id="helmetTab">Hjälm</button><div id="bodySettings"><label>Karossfärg<input id="paintColor" type="color" value="#d8322a"></label><label>Ljushet: svart – vit<input id="paintLight" type="range" min="0" max="100" value="50"></label><label>Ytfinish: matt – blank<input id="bodyGloss" type="range" min="0" max="100" value="100"></label></div><div id="helmetSettings" hidden><label>Hjälmfärg<input id="helmetColor" type="color" value="#1d1a17"></label><label>Ljushet: svart – vit<input id="helmetLight" type="range" min="0" max="100" value="50"></label><label>Ytfinish: matt – blank<input id="helmetGloss" type="range" min="0" max="100" value="100"></label></div><button class="opt" id="garageBack">Tillbaka</button><button class="opt" id="garageResume">Fortsätt spela</button></div></section></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -353,6 +353,9 @@ function applyPaint(){ customPaint=true; var c=new THREE.Color(paintColor.value)
 var helmetColor=document.getElementById('helmetColor'), helmetLight=document.getElementById('helmetLight');
 function applyHelmet(){var c=new THREE.Color(helmetColor.value),v=Number(helmetLight.value)/100;c.lerp(new THREE.Color(v<0.5?0x000000:0xffffff),Math.abs(v-0.5)*2);carMeshes[0].userData.helmet.material.color.copy(c);}
 helmetColor.addEventListener('input',applyHelmet);helmetLight.addEventListener('input',applyHelmet);
+function applyGloss(part,value){var m=carMeshes[0].userData[part].material,v=Number(value)/100;m.shininess=2+158*v*v;m.specular.setRGB(v,v,v);}
+document.getElementById('bodyGloss').addEventListener('input',function(){applyGloss('body',this.value);});
+document.getElementById('helmetGloss').addEventListener('input',function(){applyGloss('helmet',this.value);});
 function garageTab(helmet){document.getElementById('bodySettings').hidden=helmet;document.getElementById('helmetSettings').hidden=!helmet;document.getElementById('bodyTab').setAttribute('aria-pressed',String(!helmet));document.getElementById('helmetTab').setAttribute('aria-pressed',String(helmet));}
 document.getElementById('bodyTab').onclick=function(){garageTab(false);};document.getElementById('helmetTab').onclick=function(){garageTab(true);};garageTab(false);
 paintColor.addEventListener('input',applyPaint); paintLight.addEventListener('input',applyPaint);
@@ -512,7 +515,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v13'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v14'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
