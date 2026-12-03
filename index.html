@@ -324,18 +324,18 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
     var cv=document.createElement('canvas');cv.width=256;cv.height=512;var cx=cv.getContext('2d'), col=palette[t%3];
     cx.fillStyle='#101b30';cx.fillRect(0,0,256,512);
     for(var y=8;y<512;y+=16)for(var x=8;x<256;x+=16){cx.fillStyle=rnd()<.48?(rnd()<.15?col:'#526b88'):'#152338';cx.fillRect(x,y,9,5);}
-    cx.fillStyle=col;cx.fillRect(2,0,3,512);cx.fillRect(251,0,3,512);cx.fillRect(0,8,256,4);
-    if(t<6){var bx=t%2?70:24,bw=t%2?112:208,by=55,bh=t%2?365:245;cx.fillStyle='#16112e';cx.fillRect(bx,by,bw,bh);cx.strokeStyle=col;cx.lineWidth=4;cx.strokeRect(bx,by,bw,bh);cx.shadowColor=col;cx.shadowBlur=12;cx.fillStyle=col;cx.textAlign='center';cx.font='bold 54px sans-serif';var word=words[t];for(var q=0;q<word.length;q++)cx.fillText(word[q],bx+bw/2,by+70+q*65);cx.shadowBlur=0;cx.strokeStyle=col;cx.lineWidth=2;for(var q=0;q<5;q++){cx.beginPath();cx.moveTo(bx+12,by+bh-18-q*9);cx.lineTo(bx+bw-12-q*8,by+bh-18-q*9);cx.stroke();}}
+    cx.fillStyle=col;cx.fillRect(2,0,6,512);cx.fillRect(248,0,6,512);for(var band=8;band<512;band+=126)cx.fillRect(0,band,256,5);
+    if(t<9){var bx=t%2?70:24,bw=t%2?112:208,by=55,bh=t%2?365:245;cx.fillStyle=t%3===0?'#07516c':t%3===1?'#8a145e':'#452080';cx.fillRect(bx,by,bw,bh);cx.strokeStyle=col;cx.lineWidth=7;cx.strokeRect(bx,by,bw,bh);cx.shadowColor=col;cx.shadowBlur=20;cx.fillStyle=col;cx.textAlign='center';cx.font='bold 54px sans-serif';var word=words[t%words.length];for(var q=0;q<word.length;q++)cx.fillText(word[q],bx+bw/2,by+70+q*65);cx.shadowBlur=0;cx.strokeStyle=col;cx.lineWidth=2;for(var q=0;q<5;q++){cx.beginPath();cx.moveTo(bx+12,by+bh-18-q*9);cx.lineTo(bx+bw-12-q*8,by+bh-18-q*9);cx.stroke();}}
     var tex=new THREE.CanvasTexture(cv);mats.push(new THREE.MeshBasicMaterial({map:tex,color:0xffffff}));
   }
   var roof=new THREE.MeshLambertMaterial({color:0x101827}),geo=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[];
-  while(made<110&&tries++<6500){
-    var x=rnd()*1000-500,z=rnd()*1000-550,w=14+rnd()*17,d=14+rnd()*17,near=Infinity;
+  while(made<155&&tries++<18000){
+    var x=rnd()*1000-500,z=rnd()*1000-550,w=12+rnd()*14,d=12+rnd()*14,near=Infinity;
     for(var i=0;i<N;i+=3)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
-    if(near<HW+Math.hypot(w,d)/2+7||near>230)continue;
+    if(near<HW+Math.hypot(w,d)/2+2||near>115)continue;
     if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.58;}))continue;
     placed.push({x:x,z:z,w:Math.max(w,d)});made++;
-    var h=45+rnd()*125+(made%7===0?65:0),mat=mats[made%9],m=new THREE.Mesh(geo,[mat,mat,roof,roof,mat,mat]);m.scale.set(w,h,d);m.position.set(x,h/2,z);m.rotation.y=(rnd()-.5)*.4;scene.add(m);
+    var h=145+rnd()*240+(made%7===0?120:0),mat=mats[made%9],m=new THREE.Mesh(geo,[mat,mat,roof,roof,mat,mat]);m.scale.set(w,h,d);m.position.set(x,h/2,z);m.rotation.y=(rnd()-.5)*.4;scene.add(m);
     var cap=new THREE.Mesh(geo,roof);cap.scale.set(w*.72,9,d*.72);cap.position.set(x,h+4.5,z);cap.rotation.y=m.rotation.y;scene.add(cap);
   }
   seed=s0;
@@ -651,7 +651,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v104 – NEON TOKYO'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v105 – NEON MEGACITY'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
