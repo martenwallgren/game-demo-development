@@ -346,8 +346,8 @@ var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
  function block(g,geo,mat,x,y,z,w,h,d){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m;}
  while(made<135&&tries++<18000){
  var x=rnd()*1000-500,z=rnd()*1000-550,w=14+rnd()*17,d=14+rnd()*17,near=Infinity;
- for(var i=0;i<N;i+=3)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
- if(near<HW+Math.hypot(w,d)/2+4||near>125)continue;
+ for(var i=0;i<N;i++)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
+ if(near<HW+Math.hypot(w,d)/2+12||near>125)continue;
  if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.65;}))continue;
  placed.push({x:x,z:z,w:Math.max(w,d)});made++;
  var h=115+rnd()*250, g=new THREE.Group(), kind=made%4;g.position.set(x,0,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
@@ -369,7 +369,7 @@ var passageNeon=new THREE.MeshBasicMaterial({color:0xff2020});
  function pt(k,l,h){return new THREE.Vector3(P[k].x+NR[k].x*l,roadY(k,l)+h,P[k].z+NR[k].z*l);}
  [[70,130],[335,395]].forEach(function(range){
  var v=[],ix=[];for(var k=range[0];k<=range[1];k++){[-1,1].forEach(function(side){var p=pt(k,side*(HW+3),22);v.push(p.x,p.y,p.z);});if(k<range[1]){var a=(k-range[0])*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}
- var roof=new THREE.BufferGeometry();roof.setAttribute('position',new THREE.Float32BufferAttribute(v,3));roof.setIndex(ix);roof.computeVertexNormals();scene.add(new THREE.Mesh(roof,shell));
+ var roof=new THREE.BufferGeometry();roof.setAttribute('position',new THREE.Float32BufferAttribute(v,3));roof.setIndex(ix);roof.computeVertexNormals();// Open ceiling between light ribs prevents opaque roof clipping across banked road.
  for(var k=range[0];k<=range[1];k+=4){[-1,1].forEach(function(side){beam(pt(k,side*(HW+3),0),pt(k,side*(HW+3),17),.65,shell);beam(pt(k,side*(HW+3),17),pt(k,side*HW*.42,21.5),.65,light);beam(pt(k,side*HW*.42,21.5),pt(k,0,21.5),.48,light);});}
  });
 })();
@@ -711,7 +711,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v134 – SYMBOL BURST'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v135 – CLEAR TRACK'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
