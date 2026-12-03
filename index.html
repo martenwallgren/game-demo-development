@@ -38,6 +38,8 @@
   #rot { display:none; color:#ffb347; font-weight:700; }
   #raceMenu {position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:12px}
   #raceMenu section {background:#1d1a17;color:#fff;padding:18px;border-radius:16px;width:320px;max-height:100%;overflow:auto}
+  #raceMenu [hidden] {display:none !important}
+  #raceMenu button {touch-action:manipulation;cursor:pointer}
   #raceMenu input {width:100%;margin:8px 0 16px}
 </style>
 </head>
@@ -348,11 +350,12 @@ var raceMenu=document.getElementById('raceMenu'), garagePanel=document.getElemen
 var paintColor=document.getElementById('paintColor'), paintLight=document.getElementById('paintLight'), customPaint=false;
 function applyPaint(){ customPaint=true; var c=new THREE.Color(paintColor.value), v=Number(paintLight.value)/100; c.lerp(new THREE.Color(v<0.5?0x000000:0xffffff),Math.abs(v-0.5)*2); carMeshes[0].userData.body.material.color.copy(c); }
 paintColor.addEventListener('input',applyPaint); paintLight.addEventListener('input',applyPaint);
-function closeRaceMenu(){ menuOpen=false; raceMenu.style.display='none'; }
+function showRacePanel(garage){ raceOptions.hidden=garage; garagePanel.hidden=!garage; raceOptions.style.display=garage?'none':'block'; garagePanel.style.display=garage?'block':'none'; }
+function closeRaceMenu(){ menuOpen=false; raceMenu.style.display='none'; showRacePanel(false); }
 function resetControls(){ tSteer=0;tBrake=false;keys={};aimAng=null;inp.fire=null;inp.mine=false;inp.drift=false; }
-document.getElementById('quit').addEventListener('click',function(){ if(state!=='race'&&state!=='count')return; if(menuOpen){closeRaceMenu();return;} resetControls();menuOpen=true;garagePanel.hidden=true;raceOptions.hidden=false;raceMenu.style.display='flex'; });
-document.getElementById('openGarage').onclick=function(){ if(!customPaint)paintColor.value='#'+carMeshes[0].userData.body.material.color.getHexString();raceOptions.hidden=true;garagePanel.hidden=false; };
-document.getElementById('garageBack').onclick=function(){garagePanel.hidden=true;raceOptions.hidden=false;};
+document.getElementById('quit').addEventListener('click',function(){ if(state!=='race'&&state!=='count')return; if(menuOpen){closeRaceMenu();return;} resetControls();menuOpen=true;showRacePanel(false);raceMenu.style.display='flex'; });
+document.getElementById('openGarage').onclick=function(){ if(!customPaint)paintColor.value='#'+carMeshes[0].userData.body.material.color.getHexString();showRacePanel(true); };
+document.getElementById('garageBack').onclick=function(){showRacePanel(false);};
 document.getElementById('resumeRace').onclick=closeRaceMenu;
 document.getElementById('garageResume').onclick=closeRaceMenu;
 document.getElementById('exitRace').addEventListener('click',function(){ closeRaceMenu(); if(state==='menu') return; state='menu'; online=false; elCount.style.display='none'; msg.textContent='Loppet avslutat.'; ov.style.display='flex'; if(room) room.presence({x:null,rr:null}).catch(function(){}); });
@@ -503,7 +506,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v11'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v12'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
