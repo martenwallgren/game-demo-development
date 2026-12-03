@@ -97,8 +97,8 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
   <p id="msg">Välj bana · tre varv · tjugo bottar</p>
   <div id="trackChoices" style="text-align:left;margin:12px 0;display:grid;gap:8px">
-<a href="index.html?v=303"  onclick="if(location.hash)this.href=this.href.split('#')[0]+location.hash" style="display:block;touch-action:manipulation;pointer-events:auto;text-decoration:none;text-align:left;border:2px solid #526477;border-radius:8px;background:linear-gradient(120deg,#102c40,#35172f);color:#fff;padding:9px"><strong>01 — NEON CITY</strong><span style="display:block;font-size:12px;opacity:.85">Cyberpunk · Skyskrapor · Neon</span><span style="display:block;font-size:11px;color:#fff">TRYCK FÖR ATT VÄLJA</span></a>
-<a href="track02.html?v=303" aria-current="page" onclick="if(location.hash)this.href=this.href.split('#')[0]+location.hash" style="display:block;touch-action:manipulation;pointer-events:auto;text-decoration:none;text-align:left;border:2px solid #16f5e5;border-radius:8px;background:linear-gradient(120deg,#484c68,#a56b79);color:#fff;padding:9px"><strong>02 — INDUSTRIAL DUSK</strong><span style="display:block;font-size:12px;opacity:.85">Megastad · Industri · Skymning</span><span style="display:block;font-size:11px;color:#16f5e5">✓ VALD BANA</span></a>
+<a href="index.html?v=304"  onclick="if(location.hash)this.href=this.href.split('#')[0]+location.hash" style="display:block;touch-action:manipulation;pointer-events:auto;text-decoration:none;text-align:left;border:2px solid #526477;border-radius:8px;background:linear-gradient(120deg,#102c40,#35172f);color:#fff;padding:9px"><strong>01 — NEON CITY</strong><span style="display:block;font-size:12px;opacity:.85">Cyberpunk · Skyskrapor · Neon</span><span style="display:block;font-size:11px;color:#fff">TRYCK FÖR ATT VÄLJA</span></a>
+<a href="track02.html?v=304" aria-current="page" onclick="if(location.hash)this.href=this.href.split('#')[0]+location.hash" style="display:block;touch-action:manipulation;pointer-events:auto;text-decoration:none;text-align:left;border:2px solid #16f5e5;border-radius:8px;background:linear-gradient(120deg,#484c68,#a56b79);color:#fff;padding:9px"><strong>02 — DESERT CANYON</strong><span style="display:block;font-size:12px;opacity:.85">Öken · Klippväggar · Bergsstad</span><span style="display:block;font-size:11px;color:#16f5e5">✓ VALD BANA</span></a>
 </div>
   <details id="tunePanel" style="display:none!important;margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#16f5e5">TESTINSTÄLLNINGAR – STYRNING</summary><label style="display:block;margin:8px 0;font-size:13px">Styrkänslighet <output id="out_normal">1.75</output><input id="tune_normal" type="range" min="0.7" max="3.5" step="0.05" value="1.75" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Styrning vid hopp <output id="out_hop">2.45</output><input id="tune_hop" type="range" min="1" max="4" step="0.05" value="2.45" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Joystickens responskurva <output id="out_curve">1.65</output><input id="tune_curve" type="range" min="0.6" max="3" step="0.05" value="1.65" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Dödzon <output id="out_dead">0.08</output><input id="tune_dead" type="range" min="0" max="0.25" step="0.01" value="0.08" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Driftstyrka <output id="out_drift">1</output><input id="tune_drift" type="range" min="0.5" max="1.8" step="0.05" value="1" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Mjukhet efter drift <output id="out_exit">0.22</output><input id="tune_exit" type="range" min="0.05" max="0.6" step="0.01" value="0.22" style="display:block;width:100%;accent-color:#16f5e5"></label><button type="button" id="resetTune">Återställ original</button><button type="button" id="copyTune">Kopiera inställningar</button></details>
   <button id="speedTuneButton" type="button" style="width:100%;margin-bottom:6px">Justera hastighet</button><button id="cameraTuneButton" type="button" style="width:100%;margin-bottom:6px">Justera kamera</button><div id="cameraTune" style="display:none;text-align:left;margin:6px 0;padding:8px;background:#101b2a;border-radius:8px;max-height:36dvh;overflow-y:auto;touch-action:pan-y"><label style="display:block;margin:6px 0;font-size:13px">Lins (FOV) <output id="camOut_fov">66</output><input id="camTune_fov" type="range" min="40" max="85" step="1" value="66" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Kamerahöjd <output id="camOut_height">5.4</output><input id="camTune_height" type="range" min="3" max="12" step="0.1" value="5.4" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Vertikal vinkel (nedåt +) <output id="camOut_pitch">0</output><input id="camTune_pitch" type="range" min="-15" max="25" step="1" value="0" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Zoom (kameraavstånd) <output id="camOut_distance">10.2</output><input id="camTune_distance" type="range" min="6" max="22" step="0.1" value="10.2" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Kameraföljning <output id="camOut_follow">3.8</output><input id="camTune_follow" type="range" min="1" max="12" step="0.1" value="3.8" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Boost-effekt (FOV) <output id="camOut_boost">4</output><input id="camTune_boost" type="range" min="0" max="12" step="1" value="4" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label><input id="previewBoost" type="checkbox" style="touch-action:manipulation"> Förhandsvisa boost</label><button id="cameraReset" type="button">Återställ kamera</button><button id="cameraCopy" type="button">Kopiera värden</button></div><button id="pauseTuneButton" type="button" style="display:block;width:100%;margin-bottom:6px">Justera styrning</button><div id="pauseTune" style="display:none;text-align:left;margin:6px 0;padding:8px;background:#101b2a;border-radius:8px"><label style="display:block;margin:6px 0;font-size:13px">Styrkänslighet <output id="pauseOut_normal"></output><input id="pause_normal" type="range" min="0.7" max="3.5" step="0.05" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Mittrespons (lägre = känsligare) <output id="pauseOut_curve"></output><input id="pause_curve" type="range" min="0.6" max="3" step="0.05" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><label style="display:block;margin:6px 0;font-size:13px">Dödzon <output id="pauseOut_dead"></output><input id="pause_dead" type="range" min="0" max="0.25" step="0.01" style="display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x"></label><button id="pauseResetTune" type="button">Återställ styrning</button></div><button id="resumeRace" style="display:none;position:fixed;top:10px;right:14px;z-index:10000;width:auto;margin:0;padding:8px 12px;background:#16b9bb;color:#07141a;font-weight:900">Fortsätt spela</button><div id="raceActions"><button id="go">Kör mot bottar</button><button id="openGarage" type="button">3D-GARAGE</button>
@@ -340,14 +340,14 @@ var renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 var scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x596687, 110, 1250);
+scene.fog = new THREE.Fog(0xd6ac78, 100, 650);
 var cam = new THREE.PerspectiveCamera(68,1,0.5,3000);
-scene.add(new THREE.HemisphereLight(0x9caedc,0x42435c,1.25));
-var sun = new THREE.DirectionalLight(0xffa3a0,1.65); sun.position.set(-1,.35,.65); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xc4d8ed,0x875032,1.05));
+var sun = new THREE.DirectionalLight(0xffd49a,1.8); sun.position.set(-1,.75,.45); scene.add(sun);
 
 (function sky(){
  var g=new THREE.SphereGeometry(1500,32,24);
- var mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{horizonTint:{value:new THREE.Color(0xff2020)}},vertexShader:'varying float skyY; void main(){skyY=position.y/1500.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 horizonTint; varying float skyY; void main(){float glow=1.0-smoothstep(-0.32,0.12,skyY); vec3 low=vec3(.31,.36,.52);vec3 dusk=mix(low,vec3(.73,.40,.48),smoothstep(-.18,.08,skyY));dusk=mix(dusk,vec3(.24,.25,.40),smoothstep(.08,.72,skyY));gl_FragColor=vec4(dusk,1.0);}'});
+ var mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{horizonTint:{value:new THREE.Color(0xff2020)}},vertexShader:'varying float skyY; void main(){skyY=position.y/1500.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 horizonTint; varying float skyY; void main(){float glow=1.0-smoothstep(-0.32,0.12,skyY); vec3 low=vec3(.85,.65,.40);vec3 dusk=mix(low,vec3(.90,.77,.53),smoothstep(-.18,.08,skyY));dusk=mix(dusk,vec3(.35,.60,.77),smoothstep(.08,.72,skyY));gl_FragColor=vec4(dusk,1.0);}'});
  var m=new THREE.Mesh(g,mat);m.name='sky';scene.add(m);
 })();
 var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#060c16'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#16354a'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
@@ -402,12 +402,12 @@ var boostPads=[[65,-9],[108,8],[155,-7],[202,9],[245,0],[285,8],[331,-9],[382,7]
   for(var i=0;i<N;i++){var j=(i+1)%N;for(var l=-HW;l<=HW;l+=6)gridQuad(i,j,Math.max(-HW,l-0.09),Math.min(HW,l+0.09),Math.abs(l)===HW?pink:cyan);
     if(i%3===0){var base=gv.length/3;for(var t=0;t<2;t++){var f=t*0.055;for(var side=-1;side<=1;side+=2){var l=side*HW;gv.push((P[i].x+NR[i].x*l)*(1-f)+(P[j].x+NR[j].x*l)*f,roadY(i,l)*(1-f)+roadY(j,l)*f+0.09,(P[i].z+NR[i].z*l)*(1-f)+(P[j].z+NR[j].z*l)*f);var c=i%12===0?pink:cyan;gc.push(c.r,c.g,c.b);}}gi.push(base,base+2,base+1,base+1,base+2,base+3);}
   }
-  var gridGeo=new THREE.BufferGeometry();gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));gridGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gridGeo.setIndex(gi);leaderGrid=gridGeo.getAttribute('color');scene.add(new THREE.Mesh(gridGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
+  var gridGeo=new THREE.BufferGeometry();gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));gridGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gridGeo.setIndex(gi);leaderGrid=gridGeo.getAttribute('color');/* desert: no luminous grid */;
   // roadside posts
   var pg=new THREE.BoxGeometry(0.6,3.4,0.6), dummy=new THREE.Object3D(), cnt=Math.floor(N/6)*2;
   var postsA=new THREE.InstancedMesh(pg,leaderPosts,cnt/2), postsB=new THREE.InstancedMesh(pg,leaderPosts,cnt/2), ca=0, cbn=0;
   for (i=0;i<Math.floor(N/6);i++){ var k6=i*6; for (var sd=-1;sd<=1;sd+=2){ dummy.position.set(P[k6].x+NR[k6].x*sd*(HW+2.6),roadY(k6,sd*(HW+2.6))+1.7,P[k6].z+NR[k6].z*sd*(HW+2.6)); dummy.updateMatrix(); if ((i+(sd>0?1:0))%2) { if(ca<cnt/2) postsA.setMatrixAt(ca++,dummy.matrix); } else { if(cbn<cnt/2) postsB.setMatrixAt(cbn++,dummy.matrix); } } }
-  postsA.count=ca; postsB.count=cbn; scene.add(postsA); scene.add(postsB);
+  postsA.count=ca; postsB.count=cbn; /* desert: no roadside neon posts */
   var line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,2.5),new THREE.MeshBasicMaterial({color:0x1d1a17}));
   line.rotation.x=-Math.PI/2; line.rotation.z=Math.atan2(TN[0].x,TN[0].z); line.position.set(P[0].x,roadY(0,0)+0.06,P[0].z); scene.add(line);
   // Roadside rails and illuminated boost strips
@@ -417,7 +417,7 @@ var boostPads=[[65,-9],[108,8],[155,-7],[202,9],[245,0],[285,8],[331,-9],[382,7]
     for(var j=0;j<N;j++){var lat=side*(HW+1.8),p=P[j],n=NR[j],y=roadY(j,lat);railV.push(p.x+n.x*lat,y+0.9,p.z+n.z*lat,p.x+n.x*lat,y+1.65,p.z+n.z*lat);}
     for(var j=0;j<N;j++){var a=base+j*2,b=base+((j+1)%N)*2;railI.push(a,b,a+1,a+1,b,b+1);}
   }
-  var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(railV,3));rg.setIndex(railI);leaderRail=new THREE.MeshBasicMaterial({color:0x36eaff,side:THREE.DoubleSide});scene.add(new THREE.Mesh(rg,leaderRail));
+  var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(railV,3));rg.setIndex(railI);leaderRail=new THREE.MeshBasicMaterial({color:0x36eaff,side:THREE.DoubleSide});/* canyon walls replace visible rails */;
   boostPads.forEach(function(pad){var start=pad[0],offset=pad[1];
     var v=[],ix=[],mat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
     function point(u,l){l+=offset;var k=Math.floor(u),f=u-k,a=(k+N)%N,b=(a+1)%N;return new THREE.Vector3(P[a].x+NR[a].x*l,roadY(a,l)+.32,P[a].z+NR[a].z*l).lerp(new THREE.Vector3(P[b].x+NR[b].x*l,roadY(b,l)+.32,P[b].z+NR[b].z*l),f);}
@@ -431,28 +431,13 @@ var boostPads=[[65,-9],[108,8],[155,-7],[202,9],[245,0],[285,8],[331,-9],[382,7]
 })();
 
 var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
-(function towers(){
- var s0=seed;seed=4242;
- var dark=new THREE.MeshPhongMaterial({color:0x66606a,shininess:24,flatShading:true}), inset=new THREE.MeshPhongMaterial({color:0x34343e,shininess:18}), box=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[], strips=[];
- [dark,inset].forEach(function(mat){mat.onBeforeCompile=function(shader){shader.vertexShader='varying float uplightY;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nuplightY=(modelMatrix*vec4(transformed,1.0)).y;');shader.uniforms.cityLight=cityLight;shader.fragmentShader='uniform vec3 cityLight;\nvarying float uplightY;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','float uplight=0.85*exp(-max(0.0,uplightY+180.0)/80.0); gl_FragColor.rgb=mix(gl_FragColor.rgb,cityLight,uplight);\n#include <fog_fragment>');};});
- function block(g,geo,mat,x,y,z,w,h,d){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m;}
- while(made<135&&tries++<18000){
- var x=rnd()*1000-500,z=rnd()*1000-550,w=14+rnd()*17,d=14+rnd()*17,near=Infinity;
- for(var i=0;i<N;i++)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
- if(near<HW+Math.hypot(w,d)/2+12||near>125)continue;
- if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.65;}))continue;
- placed.push({x:x,z:z,w:Math.max(w,d)});made++;
- var h=295+rnd()*310, g=new THREE.Group(), kind=made%4;g.position.set(x,-180,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
- var geo=kind===1?new THREE.CylinderGeometry(.36,.5,1,6):kind===2?new THREE.CylinderGeometry(.5,.5,1,8):box;
- block(g,geo,dark,0,h*.5,0,w,h,d);
- if(kind===0||kind===3){block(g,box,inset,0,h*.83,0,w*.78,h*.34,d*.78);block(g,box,dark,0,h*1.04,0,w*.48,h*.12,d*.48);}
- else {block(g,new THREE.CylinderGeometry(.12,.5,1,6),dark,0,h*1.08,0,w*.8,h*.16,d*.8);}
- for(var level=25;level<h-15;level+=18){if(level%3===0)block(g,box,inset,0,level,0,w*1.12,2.4,d*1.12);for(var side=-1;side<=1;side+=2){for(var q=-1;q<=1;q+=2){if(rnd()<.7)strips.push(block(g,box,towerNeon,q*w*.23,level,side*d*.505,1.3,.65,.16));}if(rnd()<.18)block(g,box,dark,side*w*.58,level,0,w*.35,3,d*.75);}}for(var side=-1;side<=1;side+=2){for(var q=-1;q<=1;q+=2){var xx=q*w*(kind===1||kind===2?.32:.47),zz=side*d*(kind===1||kind===2?.32:.505);strips.push(block(g,box,towerNeon,xx,h*.49,zz,.18,h*.12,.18));}
- if(kind===0||kind===3){strips.push(block(g,box,towerNeon,side*w*.505,h*.72,0,.32,.5,d));strips.push(block(g,box,towerNeon,0,h*.72,side*d*.505,w,.5,.32));}}
- }
- scene.updateMatrixWorld(true);var inst=new THREE.InstancedMesh(box,towerNeon,strips.length);strips.forEach(function(m,i){inst.setMatrixAt(i,m.matrixWorld);m.parent.remove(m);});scene.add(inst);seed=s0;
+(function canyon(){
+var rock=new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:3,side:THREE.DoubleSide}),metal=new THREE.MeshPhongMaterial({color:0x9b6742,flatShading:true,shininess:18}),dark=new THREE.MeshPhongMaterial({color:0x392b24,flatShading:true}),lamp=new THREE.MeshBasicMaterial({color:0xffe4b5}),box=new THREE.BoxGeometry(1,1,1),pod=new THREE.SphereGeometry(1,16,8);
+function mesh(g,mat,x,y,z,w,h,d,angle){var m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.y=angle||0;scene.add(m);return m;}
+for(var side=-1;side<=1;side+=2){var v=[],c=[],ix=[],steps=Math.ceil(N/3),bands=7;for(var j=0;j<=steps;j++){var k=(j*3)%N;if(j===steps)k=0;var h=65+24*Math.sin(k*.038+side)+18*Math.sin(k*.091);for(var l=0;l<=bands;l++){var t=l/bands,off=side*(HW+1.6+t*13+Math.sin(k*.31+l*2)*2.8*t),y=roadY(k,side*HW)-.25+t*h;v.push(P[k].x+NR[k].x*off,y,P[k].z+NR[k].z*off);var shade=.76+.13*Math.sin(l*2.5+k*.19)+.08*Math.sin(k*1.7+l);c.push(.66*shade,.35*shade,.16*shade);if(j<steps&&l<bands){var i=j*(bands+1)+l;ix.push(i,i+1,i+bands+1,i+1,i+bands+2,i+bands+1);}}}var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.setIndex(ix);geo.computeVertexNormals();scene.add(new THREE.Mesh(geo,rock));
+for(var k=18;k<N;k+=24){var angle=Math.atan2(TN[k].x,TN[k].z),off=side*(HW+12),x=P[k].x+NR[k].x*off,z=P[k].z+NR[k].z*off,y=roadY(k,side*HW);for(var l=0;l<3;l++){var yy=y+9+l*12;mesh(box,metal,x,yy,z,15,8,19,angle);mesh(box,dark,x-NR[k].x*side*7,yy+1,z-NR[k].z*side*7,1,2.4,15,angle);mesh(box,lamp,x-NR[k].x*side*7.6,yy+1,z-NR[k].z*side*7.6,.15,.25,12,angle);mesh(box,dark,x,yy-4,z,17,1,22,angle);}if(k%48===18){var px=x-NR[k].x*side*2,pz=z-NR[k].z*side*2;mesh(pod,metal,px,y+45,pz,13,7,17,angle);mesh(pod,dark,px,y+44,pz,13.2,.65,17.2,angle);mesh(pod,lamp,px,y+44.5,pz,13.3,.16,17.3,angle);}}
+}
 })();
-
 // Two short illuminated overhead passages, following the existing road.
 var passageNeon=new THREE.MeshBasicMaterial({color:0xff2020});
 (function lightPassages(){
@@ -896,12 +881,12 @@ function frame(t){
   // sync meshes
   var pl=world.player, i;
   if(leaderRoad&&leaderGrid&&leaderRail){
-    var leading=world.cars.reduce(function(a,b){return b.prog>a.prog?b:a;});leaderTarget.setHex(0x93878a);
+    var leading=world.cars.reduce(function(a,b){return b.prog>a.prog?b:a;});leaderTarget.setHex(0xc99a62);
     leaderTint.lerp(leaderTarget,1-Math.exp(-4*dt));
-    for(var q=0;q<leaderRoad.count;q++){var f=q%4===0||q%4===3?.48:.23;leaderRoad.setXYZ(q,leaderTint.r*f+.075,leaderTint.g*f+.075,leaderTint.b*f+.085);}
+    for(var q=0;q<leaderRoad.count;q++){var f=.88+.08*Math.sin(q*.37)+.035*Math.sin(q*2.7);leaderRoad.setXYZ(q,leaderTint.r*f,leaderTint.g*f,leaderTint.b*f);}
     leaderRoad.needsUpdate=true;
     for(var q=0;q<leaderGrid.count;q++)leaderGrid.setXYZ(q,leaderTint.r,leaderTint.g,leaderTint.b);
-    leaderGrid.needsUpdate=true;leaderRail.color.setHex(0x77727a);towerNeon.color.setHex(0xffc49b);cityLight.value.setHex(0x596687);ground.material.color.setHex(0x46516e);passageNeon.color.setHex(0xd8b69c);leaderPosts.color.setHex(0xffd5a5);
+    leaderGrid.needsUpdate=true;leaderRail.color.setHex(0x77727a);towerNeon.color.setHex(0xffc49b);cityLight.value.setHex(0x596687);ground.material.color.setHex(0xb77b43);passageNeon.color.setHex(0xd8b69c);leaderPosts.color.setHex(0xffd5a5);
   }
   for (i=0;i<world.cars.length;i++){ var c=world.cars[i], m=carMeshes[i], u=m.userData;
     poseOnRoad(m,c,dt);
@@ -970,7 +955,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v303 – TRACK MENU'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v304 – DESERT CANYON'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -992,7 +977,7 @@ function drawMap(){
 }
 function exportSettings(){return {garageDesign167:JSON.stringify(designs),steeringTune:JSON.stringify(tune),cameraTune194:JSON.stringify(cameraTune),speedTune214:String(speedPercent)};}
 function copySettingsText(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){msg.textContent='Kopierat!';},function(){window.prompt('Kopiera:',value);});}else window.prompt('Kopiera:',value);}
-document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','303');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
+document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','304');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
 document.getElementById('publishValues').onclick=function(){copySettingsText(JSON.stringify(exportSettings()));};
 requestAnimationFrame(frame);
 })();
