@@ -317,19 +317,26 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
 })();
 
 (function towers(){
-  var pal=[0x101b2c,0x14283b,0x101522,0x172b40,0x202335,0x102030,0x101b2c], made=0, tries=0, s0=seed; seed=4242;
-  while (made<75 && tries<2500){ tries++;
-    var x=rnd()*900-450, z=rnd()*900-520, ok=true;
-    for (var i=0;i<N;i+=6){ var dx=x-P[i].x, dz=z-P[i].z; if(dx*dx+dz*dz<43*43){ ok=false; break; } }
-    if (!ok) continue; var nearRoad=Infinity; for(var j=0;j<N;j+=3){nearRoad=Math.min(nearRoad,Math.hypot(x-P[j].x,z-P[j].z));} if(nearRoad>100) continue; made++;
-    var y=0, w=10+rnd()*14, segs=4+Math.floor(rnd()*6);
-    for (var k=0;k<segs;k++){
-      var h=10+rnd()*30, ww=w*(0.6+rnd()*0.9), mat=new THREE.MeshLambertMaterial({color:pal[Math.floor(rnd()*pal.length)]}), m, r=rnd();
-      if (r<0.45) m=new THREE.Mesh(new THREE.BoxGeometry(ww,h,ww*(0.7+rnd()*0.6)),mat);
-      else if (r<0.8) m=new THREE.Mesh(new THREE.CylinderGeometry(ww*0.55,ww*0.55,h,14),mat);
-      else { m=new THREE.Mesh(new THREE.SphereGeometry(ww*0.7,14,10),mat); m.scale.y=0.6; h=ww*0.8; }
-      m.position.set(x+(rnd()-0.5)*w*0.5, y+h/2, z+(rnd()-0.5)*w*0.5); m.rotation.y=rnd()*3; scene.add(m); var edges=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,25),new THREE.LineBasicMaterial({color:made%3===0?0xff32bb:made%5===0?0xff842d:0x24bde8,transparent:true,opacity:0.65}));edges.position.copy(m.position);edges.rotation.copy(m.rotation);edges.scale.copy(m.scale);scene.add(edges); y+=h*0.92;
-    }
+  var s0=seed;seed=4242;
+  var palette=['#20dfff','#ff36bc','#9859ff'], words=['未来','東京','電光','夜光','速度','新世界'];
+  var mats=[];
+  for(var t=0;t<9;t++){
+    var cv=document.createElement('canvas');cv.width=256;cv.height=512;var cx=cv.getContext('2d'), col=palette[t%3];
+    cx.fillStyle='#101b30';cx.fillRect(0,0,256,512);
+    for(var y=8;y<512;y+=16)for(var x=8;x<256;x+=16){cx.fillStyle=rnd()<.48?(rnd()<.15?col:'#526b88'):'#152338';cx.fillRect(x,y,9,5);}
+    cx.fillStyle=col;cx.fillRect(2,0,3,512);cx.fillRect(251,0,3,512);cx.fillRect(0,8,256,4);
+    if(t<6){var bx=t%2?70:24,bw=t%2?112:208,by=55,bh=t%2?365:245;cx.fillStyle='#16112e';cx.fillRect(bx,by,bw,bh);cx.strokeStyle=col;cx.lineWidth=4;cx.strokeRect(bx,by,bw,bh);cx.shadowColor=col;cx.shadowBlur=12;cx.fillStyle=col;cx.textAlign='center';cx.font='bold 54px sans-serif';var word=words[t];for(var q=0;q<word.length;q++)cx.fillText(word[q],bx+bw/2,by+70+q*65);cx.shadowBlur=0;cx.strokeStyle=col;cx.lineWidth=2;for(var q=0;q<5;q++){cx.beginPath();cx.moveTo(bx+12,by+bh-18-q*9);cx.lineTo(bx+bw-12-q*8,by+bh-18-q*9);cx.stroke();}}
+    var tex=new THREE.CanvasTexture(cv);mats.push(new THREE.MeshBasicMaterial({map:tex,color:0xffffff}));
+  }
+  var roof=new THREE.MeshLambertMaterial({color:0x101827}),geo=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[];
+  while(made<110&&tries++<6500){
+    var x=rnd()*1000-500,z=rnd()*1000-550,w=14+rnd()*17,d=14+rnd()*17,near=Infinity;
+    for(var i=0;i<N;i+=3)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
+    if(near<HW+Math.hypot(w,d)/2+7||near>230)continue;
+    if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.58;}))continue;
+    placed.push({x:x,z:z,w:Math.max(w,d)});made++;
+    var h=45+rnd()*125+(made%7===0?65:0),mat=mats[made%9],m=new THREE.Mesh(geo,[mat,mat,roof,roof,mat,mat]);m.scale.set(w,h,d);m.position.set(x,h/2,z);m.rotation.y=(rnd()-.5)*.4;scene.add(m);
+    var cap=new THREE.Mesh(geo,roof);cap.scale.set(w*.72,9,d*.72);cap.position.set(x,h+4.5,z);cap.rotation.y=m.rotation.y;scene.add(cap);
   }
   seed=s0;
 })();
@@ -644,7 +651,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v103 – HIGHER CHASE CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v104 – NEON TOKYO'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
