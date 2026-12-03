@@ -70,8 +70,10 @@ body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garage
 <body>
 <div id="rotateGate" role="status"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid din iPhone</div><small style="font-size:14px;font-weight:400;opacity:.8">Spelet visas automatiskt i liggande läge</small></div>
 <div id="hud">
+  <div style="display:flex;gap:8px;align-items:flex-start">
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
   <div class="chip"><small>PLATS</small><span id="pos">21/21</span></div>
+  </div>
   <div class="chip" id="quit" style="pointer-events:auto">Meny</div>
 </div>
 <canvas id="map" width="220" height="220"></canvas>
@@ -807,7 +809,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v188 – HUD LAYOUT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v189 – LEFT RACE HUD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
