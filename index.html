@@ -26,8 +26,8 @@
   #item { right:39px; bottom:150px; width:78px; height:78px; font-size:12px; background:rgba(5,16,30,.88); border:3px solid #b9f4ff; opacity:.45; }
   @media (orientation:portrait) { #item { right:22px; bottom:116px; } }
   #item.has { opacity:1; background:#087dba; }
-  #overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(4,10,22,.94); padding:20px; }
-  #card { max-height:94vh; overflow-y:auto; box-sizing:border-box; max-width:440px; width:100%; background:#080f1c; color:#b9f4ff; border-radius:18px; padding:22px 22px 18px; }
+  #overlay { z-index:9999; isolation:isolate; box-sizing:border-box; overflow:auto; position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#040a16; padding:8px; }
+  #card { position:relative; flex-shrink:0; max-height:calc(100vh - 16px); touch-action:pan-y; overscroll-behavior:contain; overflow-y:auto; box-sizing:border-box; max-width:440px; width:100%; background:#080f1c; color:#b9f4ff; border-radius:18px; padding:22px 22px 18px; }
   #card h1 { margin:0 0 4px; font-size:28px; letter-spacing:.04em; }
   #card p { margin:8px 0; font-size:14px; line-height:1.4; opacity:.9; }
   #card ul { margin:8px 0 14px; padding-left:18px; font-size:14px; line-height:1.5; }
@@ -694,7 +694,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v123 – LEADER LIGHTS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v124 – CLEAR MENU'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
