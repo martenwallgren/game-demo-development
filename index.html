@@ -783,12 +783,12 @@ function frame(t){
   }
   // camera
   camH += wrapA(pl.h-camH)*(1-Math.exp(-3.8*dt));
-  var portrait=cam.aspect<1, dist=portrait?19:11.5, fov=portrait?60:48;
+  var portrait=cam.aspect<1, dist=portrait?23:16, fov=portrait?60:48;
   if (cam.fov!==fov){ cam.fov=fov; cam.updateProjectionMatrix(); }
-  var grade=(P[(pl.idx+5)%N].y-P[(pl.idx+N-5)%N].y)/(10*SEG); var pitchGrade=clamp(grade,-0.85,0.85); cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+(portrait?11:5.4)-pitchGrade*dist, pl.z-Math.cos(camH)*dist);
-  cam.lookAt(pl.x+Math.sin(camH)*18, pl.y+(portrait?1.5:4.0)+pitchGrade*18, pl.z+Math.cos(camH)*18);
+  cam.position.set(pl.x-Math.sin(camH)*dist, pl.y+(portrait?13:8.5), pl.z-Math.cos(camH)*dist);
+  cam.lookAt(pl.x+Math.sin(camH)*5, pl.y+1.5, pl.z+Math.cos(camH)*5);
   cam.userData.bankRoll=(cam.userData.bankRoll||0)+(Math.atan(BANK[pl.idx])*1.15-(cam.userData.bankRoll||0))*(1-Math.exp(-4*dt));
-  cam.rotateZ(cam.userData.bankRoll);
+  // Keep chase camera horizon level to preserve stable framing.
   var sky=scene.getObjectByName('sky'); sky.position.copy(cam.position);
   // hud
   var rk2=rank(); elPos.textContent=(state==='done'?finishPos:rk2)+'/'+total;
@@ -800,7 +800,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v182 – NATURAL CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v183 – STABLE CHASE CAMERA'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
