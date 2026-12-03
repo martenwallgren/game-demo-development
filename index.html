@@ -573,7 +573,7 @@ function ball(col,x,y,z,a,b,c){return part(new THREE.SphereGeometry(1,12,8),col,
 function box(col,x,y,z,a,b,c){return part(new THREE.BoxGeometry(1,1,1),col,x,y,z,a,b,c);}
 function cyl(col,x,y,z,a,b,h){return part(new THREE.CylinderGeometry(a,b,h,16),col,x,y,z);}
 function cone(col,x,y,z,r,h,rz){var m=part(new THREE.ConeGeometry(r,h,10),col,x,y,z);m.rotation.z=rz||0;return m;}
-var skin=type===3?0x80502e:type===6?0x7ad64c:type===7?0xe9e3ce:type===9?0xd89a54:type===10?0x7999b0:type===11?0xffeee0:0xe6b28a;
+var skin=type===3?0x80502e:type===6?0x7ad64c:type===7?0xe9e3ce:type===9?0xd89a54:type===10?0x7999b0:type===11?0xffeee0:type===5?0xb98560:0xe6b28a;
 if(type===4){box(0x899ba9,0,0,0,.49,.48,.46);box(0x182535,0,.06,.24,.40,.16,.05);[-1,1].forEach(function(q){box(neon.color.getHex(),q*.10,.06,.275,.09,.07,.03);ball(0x424e60,q*.28,0,0,.065,.13,.13);});box(0x222b34,0,-.12,.24,.24,.05,.04);cyl(0x666666,0,.32,0,.025,.025,.19);ball(neon.color.getHex(),0,.43,0,.055,.055,.055);return g;}
 ball(skin,0,0,0,.24,.29,.23);
 if(type===3){[-1,1].forEach(function(q){ball(skin,q*.25,.015,0,.10,.12,.08);ball(0xc69a70,q*.25,.015,.045,.06,.08,.04);});ball(0xc69a70,0,-.08,.18,.18,.15,.13);}
@@ -952,7 +952,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v268 – BLUE WIND BEARD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v269 – PUNK SKIN TONE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
