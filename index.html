@@ -272,7 +272,7 @@ var renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 var scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x07141b, 65, 250);
+scene.fog = new THREE.Fog(0x080f20, 150, 900);
 var cam = new THREE.PerspectiveCamera(68,1,0.5,3000);
 scene.add(new THREE.HemisphereLight(0xffffff,0x182b48,0.95));
 var sun = new THREE.DirectionalLight(0x9bcaff,0.9); sun.position.set(0.6,1,0.3); scene.add(sun);
@@ -289,7 +289,7 @@ var ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshBasi
 ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
 
 (function road(){
-  var v=[], col=[], ix=[], roadA=new THREE.Color(0x101a20), roadB=new THREE.Color(0x101a20), road, w=new THREE.Color(0x9defff), o=new THREE.Color(0xc9faff);
+  var v=[], col=[], ix=[], roadA=new THREE.Color(0x111a26), roadB=new THREE.Color(0x111a26), road, w=new THREE.Color(0x9defff), o=new THREE.Color(0xff32bb);
   for (var i=0;i<N;i++){
     road=(Math.floor(i/4)%2)?roadA:roadB; var p=P[i], n=NR[i], cb=(Math.floor(i/4)%2)?w:o, offs=[-(HW+1.4),-HW,HW,HW+1.4], cols=[cb,cb,cb,cb];
     for (var k=0;k<4;k++){ if(k===1||k===2) cols[k]=road; v.push(p.x+n.x*offs[k], roadY(i,offs[k]), p.z+n.z*offs[k]); col.push(cols[k].r,cols[k].g,cols[k].b); }
@@ -300,8 +300,10 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
   // Luminous road-following grid, continuous over hills and banking.
   var gv=[],gi=[],gc=[];
   function gridQuad(i,j,l0,l1,color){var base=gv.length/3;[i,j].forEach(function(k){[l0,l1].forEach(function(l){gv.push(P[k].x+NR[k].x*l,roadY(k,l)+0.085,P[k].z+NR[k].z*l);gc.push(color.r,color.g,color.b);});});gi.push(base,base+2,base+1,base+1,base+2,base+3);}
-  var cyan=new THREE.Color(0x20c8ed),pink=new THREE.Color(0xc9faff);
-  for(var i=0;i<N;i++){var j=(i+1)%N;for(var side=-1;side<=1;side+=2){var l=side*(HW-.3);gridQuad(i,j,l-.13,l+.13,pink);for(var k=0;k<8;k++){var inner=side*(HW-0.6-k*.45);gridQuad(i,j,inner-.23,inner+.23,new THREE.Color(0x10232b).lerp(new THREE.Color(0x427b8c),Math.pow(1-k/8,2)*.65));}}if(i%8===0)gridQuad(i,j,-.06,.06,new THREE.Color(0x38505a));}
+  var cyan=new THREE.Color(0x20c8ed),pink=new THREE.Color(0xff32bb);
+  for(var i=0;i<N;i++){var j=(i+1)%N;for(var l=-HW;l<=HW;l+=6)gridQuad(i,j,Math.max(-HW,l-0.09),Math.min(HW,l+0.09),Math.abs(l)===HW?pink:cyan);
+    if(i%3===0){var base=gv.length/3;for(var t=0;t<2;t++){var f=t*0.055;for(var side=-1;side<=1;side+=2){var l=side*HW;gv.push((P[i].x+NR[i].x*l)*(1-f)+(P[j].x+NR[j].x*l)*f,roadY(i,l)*(1-f)+roadY(j,l)*f+0.09,(P[i].z+NR[i].z*l)*(1-f)+(P[j].z+NR[j].z*l)*f);var c=i%12===0?pink:cyan;gc.push(c.r,c.g,c.b);}}gi.push(base,base+2,base+1,base+1,base+2,base+3);}
+  }
   var gridGeo=new THREE.BufferGeometry();gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));gridGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gridGeo.setIndex(gi);scene.add(new THREE.Mesh(gridGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
   // roadside posts
   var pg=new THREE.BoxGeometry(0.6,3.4,0.6), dummy=new THREE.Object3D(), cnt=Math.floor(N/6)*2;
@@ -317,23 +319,36 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
     for(var j=0;j<N;j++){var lat=side*(HW+1.8),p=P[j],n=NR[j],y=roadY(j,lat);railV.push(p.x+n.x*lat,y+0.9,p.z+n.z*lat,p.x+n.x*lat,y+1.65,p.z+n.z*lat);}
     for(var j=0;j<N;j++){var a=base+j*2,b=base+((j+1)%N)*2;railI.push(a,b,a+1,a+1,b,b+1);}
   }
-  var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(railV,3));rg.setIndex(railI);scene.add(new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xc9faff,side:THREE.DoubleSide})));
+  var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(railV,3));rg.setIndex(railI);scene.add(new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0x36eaff,side:THREE.DoubleSide})));
   [155,285,445].forEach(function(start){var v=[],ix=[];for(var j=0;j<=5;j++){var k=(start+j)%N;for(var side=-1;side<=1;side+=2){var l=side*HW*0.72;v.push(P[k].x+NR[k].x*l,roadY(k,l)+0.12,P[k].z+NR[k].z*l);}if(j<5){var a=j*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x28cfff,side:THREE.DoubleSide})));});
   // awnings over the bazaar stretch
   var am=new THREE.MeshLambertMaterial({color:0x102b40,side:THREE.DoubleSide});
   for (i=250;i<=310;i+=1200){ var aw=new THREE.Mesh(new THREE.PlaneGeometry(HW*2+10,7),am); aw.rotation.order='YXZ'; aw.rotation.y=Math.atan2(TN[i].x,TN[i].z); aw.rotation.x=-Math.PI/2+0.18; aw.position.set(P[i].x,P[i].y+10,P[i].z); scene.add(aw); }
 })();
 
-(function tunnel(){
-  var geo=new THREE.BoxGeometry(1,1,1), dark=new THREE.MeshPhongMaterial({color:0x10191e,shininess:85}), light=new THREE.MeshBasicMaterial({color:0xc9faff}), soft=new THREE.MeshBasicMaterial({color:0x326b80,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending});
-  var count=Math.ceil(N/4), frames=new THREE.InstancedMesh(geo,dark,count*3), lamps=new THREE.InstancedMesh(geo,light,count*3), halos=new THREE.InstancedMesh(geo,soft,count*3), d=new THREE.Object3D(), n=0;
-  function bar(mesh,index,a,b,w,depth){d.position.copy(a).add(b).multiplyScalar(.5);d.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());d.scale.set(w,a.distanceTo(b),depth);d.updateMatrix();mesh.setMatrixAt(index,d.matrix);}
-  function pt(i,l,h){return new THREE.Vector3(P[i].x+NR[i].x*l,roadY(i,l)+h,P[i].z+NR[i].z*l);}
-  for(var i=0;i<N;i+=4){var a=pt(i,-HW-4,0),b=pt(i,-HW*.68,15),c=pt(i,HW*.68,15),e=pt(i,HW+4,0);[[a,b],[b,c],[c,e]].forEach(function(pair){bar(frames,n,pair[0],pair[1],1.3,1.4);var x=pair[0].clone(),y=pair[1].clone();x.y-=.35;y.y-=.35;bar(lamps,n,x,y,.23,.32);bar(halos,n,x,y,.85,.85);n++;});}
-  scene.add(frames,lamps,halos);
-  var v=[],ix=[];for(var i=0;i<N;i++){[-1,1].forEach(function(side){var p=pt(i,side*(HW+4),0),q=pt(i,side*HW*.68,15);v.push(p.x,p.y,p.z,q.x,q.y,q.z);});}
-  for(var i=0;i<N;i++){var a=i*4,b=((i+1)%N)*4;[0,2].forEach(function(k){ix.push(a+k,b+k,a+k+1,a+k+1,b+k,b+k+1);});ix.push(a+1,b+1,a+3,a+3,b+1,b+3);}
-  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0x10191f,side:THREE.DoubleSide,shininess:65})));
+(function towers(){
+  var s0=seed;seed=4242;
+  var palette=['#20dfff','#ff36bc','#9859ff'], words=['未来','東京','電光','夜光','速度','新世界'];
+  var mats=[];
+  for(var t=0;t<9;t++){
+    var cv=document.createElement('canvas');cv.width=256;cv.height=512;var cx=cv.getContext('2d'), col=palette[t%3];
+    cx.fillStyle='#101b30';cx.fillRect(0,0,256,512);
+    for(var y=8;y<512;y+=16)for(var x=8;x<256;x+=16){cx.fillStyle=rnd()<.48?(rnd()<.15?col:'#526b88'):'#152338';cx.fillRect(x,y,9,5);}
+    cx.fillStyle=col;cx.fillRect(2,0,6,512);cx.fillRect(248,0,6,512);for(var band=8;band<512;band+=126)cx.fillRect(0,band,256,5);
+    if(t<9){var bx=t%2?70:24,bw=t%2?112:208,by=55,bh=t%2?365:245;cx.fillStyle=t%3===0?'#07516c':t%3===1?'#8a145e':'#452080';cx.fillRect(bx,by,bw,bh);cx.strokeStyle=col;cx.lineWidth=7;cx.strokeRect(bx,by,bw,bh);cx.shadowColor=col;cx.shadowBlur=20;cx.fillStyle=col;cx.textAlign='center';cx.font='bold 54px sans-serif';var word=words[t%words.length];for(var q=0;q<word.length;q++)cx.fillText(word[q],bx+bw/2,by+70+q*65);cx.shadowBlur=0;cx.strokeStyle=col;cx.lineWidth=2;for(var q=0;q<5;q++){cx.beginPath();cx.moveTo(bx+12,by+bh-18-q*9);cx.lineTo(bx+bw-12-q*8,by+bh-18-q*9);cx.stroke();}}
+    var tex=new THREE.CanvasTexture(cv);mats.push(new THREE.MeshBasicMaterial({map:tex,color:0xffffff}));
+  }
+  var roof=new THREE.MeshLambertMaterial({color:0x101827}),geo=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[];
+  while(made<155&&tries++<18000){
+    var x=rnd()*1000-500,z=rnd()*1000-550,w=12+rnd()*14,d=12+rnd()*14,near=Infinity;
+    for(var i=0;i<N;i+=3)near=Math.min(near,Math.hypot(x-P[i].x,z-P[i].z));
+    if(near<HW+Math.hypot(w,d)/2+2||near>115)continue;
+    if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.58;}))continue;
+    placed.push({x:x,z:z,w:Math.max(w,d)});made++;
+    var h=145+rnd()*240+(made%7===0?120:0),mat=mats[made%9],m=new THREE.Mesh(geo,[mat,mat,roof,roof,mat,mat]);m.scale.set(w,h,d);m.position.set(x,h/2,z);m.rotation.y=(rnd()-.5)*.4;scene.add(m);
+    var cap=new THREE.Mesh(geo,roof);cap.scale.set(w*.72,9,d*.72);cap.position.set(x,h+4.5,z);cap.rotation.y=m.rotation.y;scene.add(cap);
+  }
+  seed=s0;
 })();
 
 var CREW=[0x16f5e5].concat(Array(20).fill(0xffd323));
@@ -651,7 +666,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v118 – ICE LIGHT TUNNEL'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v119 – RESTORED NEON CITY'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
