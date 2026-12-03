@@ -234,7 +234,17 @@ function stepWorld(world, pinp, dt){
   for (i=0;i<cs.length;i++) stepCar(cs[i], cs[i].isBot?botInput(cs[i],world):pinp, dt, world);
   for (i=0;i<cs.length;i++) for (j=i+1;j<cs.length;j++){
     var a=cs[i], b=cs[j], dx=b.x-a.x, dz=b.z-a.z, d=Math.sqrt(dx*dx+dz*dz);
-    if (d<3.4 && d>0.001){ var push=(3.4-d)/2; dx/=d; dz/=d; a.x-=dx*push; a.z-=dz*push; b.x+=dx*push; b.z+=dz*push; a.v*=0.985; b.v*=0.985; }
+    if (d<5.4 && d>0.001){
+      dx/=d; dz/=d;
+      var push=Math.min(.38,(5.4-d)*.5);
+      a.x-=dx*push; a.z-=dz*push; b.x+=dx*push; b.z+=dz*push;
+      var closing=(Math.sin(a.h)*a.v-Math.sin(b.h)*b.v)*dx+(Math.cos(a.h)*a.v-Math.cos(b.h)*b.v)*dz;
+      if(closing>0){
+        var bump=Math.min(.35,closing*dt*.30);
+        a.x-=dx*bump; a.z-=dz*bump; b.x+=dx*bump; b.z+=dz*bump;
+        a.v*=Math.exp(-.45*dt); b.v*=Math.exp(-.45*dt);
+      }
+    }
   }
   for (i=world.shots.length-1;i>=0;i--){
     var s=world.shots[i]; s.s+=s.vs*dt/SEG; s.lat+=s.vl*dt; if (Math.abs(s.lat)>HW){ s.lat=s.lat>0?HW:-HW; s.vl=0; } shotPos(s); s.life-=dt;
@@ -656,7 +666,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v115 – WIDE TIRES'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v116 – CONTACT RACING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
