@@ -62,6 +62,7 @@
  #tunePanel[open]{max-height:24dvh;overflow:auto;}
 }
 #garage{position:fixed;inset:0;z-index:9998;background:#080f19;display:none;touch-action:none;} #garage canvas{width:100%;height:100%;display:block;touch-action:none;} #garageTop{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;} #garageTop button,#garageBottom button{pointer-events:auto;} #garageBottom{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;} body.garageOpen #overlay{display:none;} body.garageOpen #garage{display:block;}
+#garage canvas{width:calc(100% - 260px);height:100%;} #garageTop,#garageBottom{right:260px;} #garageTop{left:10px;font-size:12px;} #garagePanel{position:absolute;right:0;top:0;bottom:0;width:260px;box-sizing:border-box;padding:10px;background:#101b2a;overflow-y:auto;touch-action:pan-y;color:#e8ffff;font-size:12px;} #garagePanel label{display:block;margin:7px 0;} #garagePanel input{display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x;} #garagePanel output{float:right;} #garagePanel button{font-size:12px;padding:7px;margin:3px;} @media(max-width:700px){#garagePanel{width:210px;} #garage canvas{width:calc(100% - 210px);} #garageTop,#garageBottom{right:210px;}}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@
   <button id="goOnline" disabled>Starta online-lopp</button></div>
 </div></div>
 
-<div id="garage"><div id="garageTop"><strong>3D-GARAGE · Dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
+<div id="garage"><aside id="garagePanel"><strong>DESIGNREGLAGE</strong><div id="garageSliders"></div><button id="garageDefaults">Återställ design</button><button id="garageCopy">Kopiera värden</button><small id="garageFeedback"></small></aside><div id="garageTop"><strong>3D-GARAGE · Dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -404,7 +405,7 @@ function carMesh(color){
     // Remove original oval-body trim, retain rear glow.
     tilt.children.forEach(function(m){if(m.material===neon)m.visible=false;});
     var armor=new THREE.MeshPhongMaterial({color:0x25282e,flatShading:true,shininess:35}), black=new THREE.MeshPhongMaterial({color:0x101217,flatShading:true}), glass=new THREE.MeshPhongMaterial({color:0x101d29,shininess:160}), tire=new THREE.MeshLambertMaterial({color:0x17191c}), steel=new THREE.MeshPhongMaterial({color:0x687078,shininess:100}), gold=new THREE.MeshPhongMaterial({color:0x9c8841});
-    var chassis=new THREE.Group();chassis.scale.set(.52,.65,1.3);tilt.add(chassis);
+    var driverGroup=new THREE.Group();tilt.add(driverGroup);var chassis=new THREE.Group();chassis.scale.set(.52,.65,1.3);tilt.add(chassis);
     function p(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);chassis.add(m);return m;}
     function hull(sections,mat){var v=[],ix=[];sections.forEach(function(s){var z=s[0],w=s[1],lo=s[2],hi=s[3],top=s[4];v.push(-w,lo,z,w,lo,z,w*.94,hi*.65+lo*.35,z,top,hi,z,-top,hi,z,-w*.94,hi*.65+lo*.35,z);});for(var i=0;i<sections.length-1;i++)for(var j=0;j<6;j++){var a=i*6+j,b=i*6+(j+1)%6;ix.push(a,b,a+6,b,b+6,a+6);}for(var j=1;j<5;j++){ix.push(0,j+1,j);var e=(sections.length-1)*6;ix.push(e,e+j,e+j+1);}var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();var m=mat.clone();m.side=THREE.DoubleSide;return p(g,m,0,0,0);}
     var roundBody=color===0x16f5e5, squareBody=color===0xffd323;
@@ -420,9 +421,9 @@ function carMesh(color){
     }
     // Compact seated racing driver, visible above the low cockpit.
     var suit=new THREE.MeshPhongMaterial({color:0x252b34,flatShading:true}), helmet=new THREE.MeshPhongMaterial({color:0x343b45,shininess:85}), visor=new THREE.MeshPhongMaterial({color:0x080f19,shininess:150});
-    function driverPart(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);tilt.add(m);return m;}
+    function driverPart(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);driverGroup.add(m);return m;}
     driverPart(new THREE.SphereGeometry(1,12,8),suit,0,.91,-.20).scale.set(.34,.38,.25);
-    var head=new THREE.Group();head.position.set(0,1.474,-.20);head.scale.setScalar(1.6);tilt.add(head);
+    var head=new THREE.Group();head.position.set(0,1.474,-.20);head.scale.setScalar(1.6);driverGroup.add(head);
     var helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),helmet);head.add(helmetMesh);
     var visorMesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),visor);visorMesh.position.set(0,.02,.195);visorMesh.scale.set(.255,.125,.12);head.add(visorMesh);
     var helmetStripe=new THREE.Mesh(new THREE.TorusGeometry(.285,.018,6,24),neon);helmetStripe.rotation.x=Math.PI/2;head.add(helmetStripe);
@@ -440,14 +441,14 @@ function carMesh(color){
         var wing=p(new THREE.BoxGeometry(1.45,.14,.95),armor,side*1.03,1.95,-1.72);wing.rotation.y=side*.16;
       }
       function wheel(x,y,z,rad,width){
-        var spin=new THREE.Group();spin.position.set(x,y,z);tilt.add(spin);wheels.push({mesh:spin,radius:rad*1.2});
+        var spin=new THREE.Group();spin.position.set(x,y,z);tilt.add(spin);var wheelData={mesh:spin,radius:rad*1.2,baseZ:z,baseY:y};wheels.push(wheelData);
         function wp(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);spin.add(m);return m;}
         var w=wp(new THREE.CylinderGeometry(rad,rad,width,20),tire,0,0,0);w.rotation.z=Math.PI/2;
         var hub=wp(new THREE.CylinderGeometry(rad*.48,rad*.48,width+.035,14),steel,0,0,0);hub.rotation.z=Math.PI/2;
         var emblemGeo=new THREE.TorusGeometry(rad*.34,rad*.045,6,color===0x16f5e5?24:color===0xffd323?4:3);
         var emblem=wp(emblemGeo,neon,side*(width/2+.045),0,0);
         emblem.rotation.y=side*Math.PI/2;
-        emblem.scale.setScalar(1.5);
+        emblem.scale.setScalar(1.5);wheelData.emblem=emblem;
         emblem.rotateZ(color===0xffd323?Math.PI/4:color===0xff2020?Math.PI/2:0);
 
         for(var k=0;k<12;k++){var ang=k*Math.PI/6;var lug=wp(new THREE.BoxGeometry(width*.92,.075,.22),black,0,Math.cos(ang)*rad,Math.sin(ang)*rad);lug.rotation.x=ang;
@@ -468,7 +469,7 @@ function carMesh(color){
   flameMat.onBeforeCompile=function(shader){shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <begin_vertex>','#include <begin_vertex>\njetDistance=clamp(-position.z/5.5,0.0,1.0);');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <alphatest_fragment>','diffuseColor.a *= pow(1.0-jetDistance,1.6);\n#include <alphatest_fragment>');};
   var flame=new THREE.Mesh(flameGeo,flameMat); flame.position.set(0,.95,-3.36); flame.visible=false; tilt.add(flame);
   var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28})); sh.rotation.x=-Math.PI/2; sh.position.y=0.08; g.add(sh);
-  g.userData={wheels:wheels,tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh,neon:neon}; scene.add(g); return g;
+  g.userData={design:{chassis:chassis,driver:driverGroup,head:head,rear:rearSymbol},wheels:wheels,tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh,neon:neon}; scene.add(g); return g;
 }
 var carMeshes=CREW.map(carMesh);
 var garageScene=null,garageCam=null,garageRenderer=null,garageCars=[],garageIndex=0,garageYaw=2.5,garagePitch=.32,garageDrag=null;
@@ -483,13 +484,26 @@ function initGarage(){
  var floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshPhongMaterial({color:0x182330}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;garageScene.add(floor);
  var canvas=garageRenderer.domElement;canvas.addEventListener('pointerdown',function(e){garageDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',function(e){if(!garageDrag||garageDrag.id!==e.pointerId)return;garageYaw-=(e.clientX-garageDrag.x)*.012;garagePitch=clamp(garagePitch+(e.clientY-garageDrag.y)*.009,.05,1.35);garageDrag.x=e.clientX;garageDrag.y=e.clientY;});['pointerup','pointercancel','lostpointercapture'].forEach(function(n){canvas.addEventListener(n,function(){garageDrag=null;});});
 }
-function selectGarage(n){garageIndex=(n+3)%3;garageCars.forEach(function(m,i){m.visible=i===garageIndex;});document.getElementById('garageName').textContent=['Turkos · Cirkel','Röd · Triangel','Gul · Fyrkant'][garageIndex];}
+var designFields=[['wheelbase','Hjulbas',50,160,100],['wheel','Hjulstorlek',50,160,100],['wheelSymbol','Hjulsymboler',25,200,100],['rear','Bakre symbol',25,200,100],['helmet','Hjälm',50,160,100],['driverX','Förarens X-position',-100,100,0],['width','Karossbredd',40,200,100],['length','Karosslängd',50,160,100]];
+function defaultDesign(){var o={};designFields.forEach(function(f){o[f[0]]=f[4];});return o;}
+var designs=[defaultDesign(),defaultDesign(),defaultDesign()];
+try{var saved=JSON.parse(localStorage.getItem('garageDesign167'));if(Array.isArray(saved))designs=designs.map(function(d,i){designFields.forEach(function(f){var n=saved[i]&&saved[i][f[0]];if(typeof n==='number'&&Number.isFinite(n))d[f[0]]=clamp(n,f[2],f[3]);});return d;});}catch(e){}
+function applyDesign(){var m=garageCars[garageIndex];if(!m)return;var d=designs[garageIndex],u=m.userData,k=u.design;
+k.chassis.scale.set(.52*d.width/100,.65,1.3*d.length/100);k.driver.position.x=d.driverX/100;k.head.scale.setScalar(1.6*d.helmet/100);k.head.position.y=1.01+.464*d.helmet/100;k.rear.scale.setScalar(d.rear/100);k.rear.position.z=-3.289*d.length/100;u.flame.position.z=k.rear.position.z-.071;
+u.wheels.forEach(function(w){w.mesh.position.z=.05+(w.baseZ-.05)*d.wheelbase/100;w.mesh.position.y=w.baseY*d.wheel/100;w.mesh.scale.setScalar(d.wheel/100);w.emblem.scale.setScalar(1.5*d.wheelSymbol/d.wheel);});
+}
+function syncDesign(){designFields.forEach(function(f){var n=designs[garageIndex][f[0]];document.getElementById('gd_'+f[0]).value=n;document.getElementById('gv_'+f[0]).textContent=n+(f[0]==='driverX'?'':' %');});applyDesign();}
+function saveDesign(){try{localStorage.setItem('garageDesign167',JSON.stringify(designs));}catch(e){}}
+designFields.forEach(function(f){var label=document.createElement('label');label.textContent=f[1];var out=document.createElement('output');out.id='gv_'+f[0];label.appendChild(out);var input=document.createElement('input');input.type='range';input.min=f[2];input.max=f[3];input.step=1;input.id='gd_'+f[0];input.value=f[4];input.addEventListener('input',function(){designs[garageIndex][f[0]]=Number(input.value);syncDesign();saveDesign();});label.appendChild(input);document.getElementById('garageSliders').appendChild(label);});
+document.getElementById('garageDefaults').onclick=function(){designs[garageIndex]=defaultDesign();syncDesign();saveDesign();};
+document.getElementById('garageCopy').onclick=function(){var value=JSON.stringify({team:['Turkos','Röd','Gul'][garageIndex],design:designs[garageIndex]});var feedback=document.getElementById('garageFeedback');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){feedback.textContent='Kopierat!';},function(){window.prompt('Kopiera värden',value);});else window.prompt('Kopiera värden',value);};
+function selectGarage(n){garageIndex=(n+3)%3;garageCars.forEach(function(m,i){m.visible=i===garageIndex;});document.getElementById('garageName').textContent=['Turkos · Cirkel','Röd · Triangel','Gul · Fyrkant'][garageIndex];syncDesign();}
 document.getElementById('openGarage').onclick=function(){try{initGarage();selectGarage(0);document.body.classList.add('garageOpen');}catch(e){console.error(e);alert('Garaget kunde inte öppnas. Du kan fortfarande starta ett lopp.');}};
 document.getElementById('closeGarage').onclick=function(){document.body.classList.remove('garageOpen');};
 document.getElementById('garagePrev').onclick=function(){selectGarage(garageIndex-1);};
 document.getElementById('garageNext').onclick=function(){selectGarage(garageIndex+1);};
 document.getElementById('garageReset').onclick=function(){garageYaw=2.5;garagePitch=.32;};
-function drawGarage(){var w=garageEl.clientWidth,h=garageEl.clientHeight;if(!w||!h)return;if(garageCam.aspect!==w/h||garageRenderer.domElement.clientWidth!==w||garageRenderer.domElement.clientHeight!==h){garageRenderer.setSize(w,h,false);garageCam.aspect=w/h;garageCam.updateProjectionMatrix();}var d=10.5;garageCam.position.set(Math.sin(garageYaw)*Math.cos(garagePitch)*d,.85+Math.sin(garagePitch)*d,Math.cos(garageYaw)*Math.cos(garagePitch)*d);garageCam.lookAt(0,.85,0);garageRenderer.render(garageScene,garageCam);}
+function drawGarage(){var w=garageEl.clientWidth-document.getElementById('garagePanel').offsetWidth,h=garageEl.clientHeight;if(!w||!h)return;if(garageCam.aspect!==w/h||garageRenderer.domElement.clientWidth!==w||garageRenderer.domElement.clientHeight!==h){garageRenderer.setSize(w,h,false);garageCam.aspect=w/h;garageCam.updateProjectionMatrix();}var d=12.5;garageCam.position.set(Math.sin(garageYaw)*Math.cos(garagePitch)*d,.85+Math.sin(garagePitch)*d,Math.cos(garageYaw)*Math.cos(garagePitch)*d);garageCam.lookAt(0,.85,0);garageRenderer.render(garageScene,garageCam);}
 
 // Pooled world-space smoke and sparks: no per-frame mesh allocation.
 var smokeCanvas=document.createElement('canvas'); smokeCanvas.width=smokeCanvas.height=64;
@@ -766,7 +780,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v166 – LONGER WHEELBASE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v167 – DESIGN GARAGE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
