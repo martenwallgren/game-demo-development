@@ -97,7 +97,7 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
   <p id="msg">Välj bana · tre varv · tjugo bottar</p>
   <div id="trackChoices" style="text-align:left;margin:12px 0;display:grid;gap:8px">
-    <button id="trackNeon" type="button" aria-pressed="true" style="text-align:left;border:2px solid #16f5e5;background:linear-gradient(120deg,#102c40,#35172f);color:#e8ffff;padding:12px;width:100%"><strong>02 — UTVECKLINGSBANA</strong><span style="display:block;font-size:12px;opacity:.8">Cyberpunk · Skyskrapor · Neon</span><span style="display:block;font-size:11px;color:#16f5e5">✓ VALD BANA</span></button>
+    <button id="trackNeon" type="button" aria-pressed="true" style="text-align:left;border:2px solid #16f5e5;background:linear-gradient(120deg,#102c40,#35172f);color:#e8ffff;padding:12px;width:100%"><strong>02 — INDUSTRIAL DUSK</strong><span style="display:block;font-size:12px;opacity:.8">Megastad · Industri · Skymning</span><span style="display:block;font-size:11px;color:#16f5e5">✓ VALD BANA</span></button>
     <button type="button" onclick="var u=new URL('index.html',location.href);u.searchParams.set('v','301');u.hash=location.hash;location.href=u.href" style="text-align:left;padding:12px;width:100%">01 — NEON CITY</button>
   </div>
   <details id="tunePanel" style="display:none!important;margin:8px 0;text-align:left"><summary style="cursor:pointer;color:#16f5e5">TESTINSTÄLLNINGAR – STYRNING</summary><label style="display:block;margin:8px 0;font-size:13px">Styrkänslighet <output id="out_normal">1.75</output><input id="tune_normal" type="range" min="0.7" max="3.5" step="0.05" value="1.75" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Styrning vid hopp <output id="out_hop">2.45</output><input id="tune_hop" type="range" min="1" max="4" step="0.05" value="2.45" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Joystickens responskurva <output id="out_curve">1.65</output><input id="tune_curve" type="range" min="0.6" max="3" step="0.05" value="1.65" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Dödzon <output id="out_dead">0.08</output><input id="tune_dead" type="range" min="0" max="0.25" step="0.01" value="0.08" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Driftstyrka <output id="out_drift">1</output><input id="tune_drift" type="range" min="0.5" max="1.8" step="0.05" value="1" style="display:block;width:100%;accent-color:#16f5e5"></label><label style="display:block;margin:8px 0;font-size:13px">Mjukhet efter drift <output id="out_exit">0.22</output><input id="tune_exit" type="range" min="0.05" max="0.6" step="0.01" value="0.22" style="display:block;width:100%;accent-color:#16f5e5"></label><button type="button" id="resetTune">Återställ original</button><button type="button" id="copyTune">Kopiera inställningar</button></details>
@@ -340,14 +340,14 @@ var renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 var scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x080f20, 150, 900);
+scene.fog = new THREE.Fog(0x596687, 110, 1250);
 var cam = new THREE.PerspectiveCamera(68,1,0.5,3000);
-scene.add(new THREE.HemisphereLight(0xffffff,0x182b48,0.95));
-var sun = new THREE.DirectionalLight(0x9bcaff,0.9); sun.position.set(0.6,1,0.3); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x9caedc,0x42435c,1.25));
+var sun = new THREE.DirectionalLight(0xffa3a0,1.65); sun.position.set(-1,.35,.65); scene.add(sun);
 
 (function sky(){
  var g=new THREE.SphereGeometry(1500,32,24);
- var mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{horizonTint:{value:new THREE.Color(0xff2020)}},vertexShader:'varying float skyY; void main(){skyY=position.y/1500.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 horizonTint; varying float skyY; void main(){float glow=1.0-smoothstep(-0.32,0.12,skyY); vec3 dark=mix(vec3(0.031,0.059,0.125),vec3(0.008,0.016,0.043),smoothstep(0.0,0.65,skyY));gl_FragColor=vec4(mix(dark,horizonTint,glow),1.0);}'});
+ var mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{horizonTint:{value:new THREE.Color(0xff2020)}},vertexShader:'varying float skyY; void main(){skyY=position.y/1500.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 horizonTint; varying float skyY; void main(){float glow=1.0-smoothstep(-0.32,0.12,skyY); vec3 low=vec3(.31,.36,.52);vec3 dusk=mix(low,vec3(.73,.40,.48),smoothstep(-.18,.08,skyY));dusk=mix(dusk,vec3(.24,.25,.40),smoothstep(.08,.72,skyY));gl_FragColor=vec4(dusk,1.0);}'});
  var m=new THREE.Mesh(g,mat);m.name='sky';scene.add(m);
 })();
 var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#060c16'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#16354a'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
@@ -433,7 +433,7 @@ var boostPads=[[65,-9],[108,8],[155,-7],[202,9],[245,0],[285,8],[331,-9],[382,7]
 var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
 (function towers(){
  var s0=seed;seed=4242;
- var dark=new THREE.MeshPhongMaterial({color:0x151d29,shininess:85,flatShading:true}), inset=new THREE.MeshPhongMaterial({color:0x080e17,shininess:110}), box=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[], strips=[];
+ var dark=new THREE.MeshPhongMaterial({color:0x66606a,shininess:24,flatShading:true}), inset=new THREE.MeshPhongMaterial({color:0x34343e,shininess:18}), box=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[], strips=[];
  [dark,inset].forEach(function(mat){mat.onBeforeCompile=function(shader){shader.vertexShader='varying float uplightY;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nuplightY=(modelMatrix*vec4(transformed,1.0)).y;');shader.uniforms.cityLight=cityLight;shader.fragmentShader='uniform vec3 cityLight;\nvarying float uplightY;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','float uplight=0.85*exp(-max(0.0,uplightY+180.0)/80.0); gl_FragColor.rgb=mix(gl_FragColor.rgb,cityLight,uplight);\n#include <fog_fragment>');};});
  function block(g,geo,mat,x,y,z,w,h,d){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m;}
  while(made<135&&tries++<18000){
@@ -442,12 +442,12 @@ var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
  if(near<HW+Math.hypot(w,d)/2+12||near>125)continue;
  if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.65;}))continue;
  placed.push({x:x,z:z,w:Math.max(w,d)});made++;
- var h=295+rnd()*250, g=new THREE.Group(), kind=made%4;g.position.set(x,-180,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
+ var h=295+rnd()*310, g=new THREE.Group(), kind=made%4;g.position.set(x,-180,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
  var geo=kind===1?new THREE.CylinderGeometry(.36,.5,1,6):kind===2?new THREE.CylinderGeometry(.5,.5,1,8):box;
  block(g,geo,dark,0,h*.5,0,w,h,d);
  if(kind===0||kind===3){block(g,box,inset,0,h*.83,0,w*.78,h*.34,d*.78);block(g,box,dark,0,h*1.04,0,w*.48,h*.12,d*.48);}
  else {block(g,new THREE.CylinderGeometry(.12,.5,1,6),dark,0,h*1.08,0,w*.8,h*.16,d*.8);}
- for(var side=-1;side<=1;side+=2){for(var q=-1;q<=1;q+=2){var xx=q*w*(kind===1||kind===2?.32:.47),zz=side*d*(kind===1||kind===2?.32:.505);strips.push(block(g,box,towerNeon,xx,h*.49,zz,.42,h*.91,.42));}
+ for(var level=25;level<h-15;level+=18){if(level%3===0)block(g,box,inset,0,level,0,w*1.12,2.4,d*1.12);for(var side=-1;side<=1;side+=2){for(var q=-1;q<=1;q+=2){if(rnd()<.7)strips.push(block(g,box,towerNeon,q*w*.23,level,side*d*.505,1.3,.65,.16));}if(rnd()<.18)block(g,box,dark,side*w*.58,level,0,w*.35,3,d*.75);}}for(var side=-1;side<=1;side+=2){for(var q=-1;q<=1;q+=2){var xx=q*w*(kind===1||kind===2?.32:.47),zz=side*d*(kind===1||kind===2?.32:.505);strips.push(block(g,box,towerNeon,xx,h*.49,zz,.18,h*.12,.18));}
  if(kind===0||kind===3){strips.push(block(g,box,towerNeon,side*w*.505,h*.72,0,.32,.5,d));strips.push(block(g,box,towerNeon,0,h*.72,side*d*.505,w,.5,.32));}}
  }
  scene.updateMatrixWorld(true);var inst=new THREE.InstancedMesh(box,towerNeon,strips.length);strips.forEach(function(m,i){inst.setMatrixAt(i,m.matrixWorld);m.parent.remove(m);});scene.add(inst);seed=s0;
@@ -896,12 +896,12 @@ function frame(t){
   // sync meshes
   var pl=world.player, i;
   if(leaderRoad&&leaderGrid&&leaderRail){
-    var leading=world.cars.reduce(function(a,b){return b.prog>a.prog?b:a;});leaderTarget.setHex(rank()===1?0x16f5e5:(leading.teamColor||0xff2020));
+    var leading=world.cars.reduce(function(a,b){return b.prog>a.prog?b:a;});leaderTarget.setHex(0x93878a);
     leaderTint.lerp(leaderTarget,1-Math.exp(-4*dt));
-    for(var q=0;q<leaderRoad.count;q++){var f=q%4===0||q%4===3?1:.095;leaderRoad.setXYZ(q,leaderTint.r*f+.035,leaderTint.g*f+.035,leaderTint.b*f+.045);}
+    for(var q=0;q<leaderRoad.count;q++){var f=q%4===0||q%4===3?.48:.23;leaderRoad.setXYZ(q,leaderTint.r*f+.075,leaderTint.g*f+.075,leaderTint.b*f+.085);}
     leaderRoad.needsUpdate=true;
     for(var q=0;q<leaderGrid.count;q++)leaderGrid.setXYZ(q,leaderTint.r,leaderTint.g,leaderTint.b);
-    leaderGrid.needsUpdate=true;leaderRail.color.copy(leaderTint);towerNeon.color.copy(leaderTint);cityLight.value.copy(leaderTint);scene.getObjectByName('sky').material.uniforms.horizonTint.value.copy(leaderTint);ground.material.color.copy(leaderTint);passageNeon.color.copy(leaderTint);leaderPosts.color.copy(leaderTint);
+    leaderGrid.needsUpdate=true;leaderRail.color.setHex(0x77727a);towerNeon.color.setHex(0xffc49b);cityLight.value.setHex(0x596687);ground.material.color.setHex(0x46516e);passageNeon.color.setHex(0xd8b69c);leaderPosts.color.setHex(0xffd5a5);
   }
   for (i=0;i<world.cars.length;i++){ var c=world.cars[i], m=carMeshes[i], u=m.userData;
     poseOnRoad(m,c,dt);
@@ -970,7 +970,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v301 – TRACK 02'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v302 – INDUSTRIAL DUSK'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -992,7 +992,7 @@ function drawMap(){
 }
 function exportSettings(){return {garageDesign167:JSON.stringify(designs),steeringTune:JSON.stringify(tune),cameraTune194:JSON.stringify(cameraTune),speedTune214:String(speedPercent)};}
 function copySettingsText(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){msg.textContent='Kopierat!';},function(){window.prompt('Kopiera:',value);});}else window.prompt('Kopiera:',value);}
-document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','301');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
+document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','302');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
 document.getElementById('publishValues').onclick=function(){copySettingsText(JSON.stringify(exportSettings()));};
 requestAnimationFrame(frame);
 })();
