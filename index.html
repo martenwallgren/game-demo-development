@@ -327,7 +327,7 @@ var boostPads=[[65,-9],[108,8],[155,-7],[202,9],[245,0],[285,8],[331,-9],[382,7]
   }
   var rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(railV,3));rg.setIndex(railI);leaderRail=new THREE.MeshBasicMaterial({color:0x36eaff,side:THREE.DoubleSide});scene.add(new THREE.Mesh(rg,leaderRail));
   boostPads.forEach(function(pad){var start=pad[0],offset=pad[1];
-    var v=[],ix=[],mat=new THREE.MeshBasicMaterial({color:0x28eaff,side:THREE.DoubleSide});
+    var v=[],ix=[],mat=new THREE.MeshBasicMaterial({color:0xffd323,side:THREE.DoubleSide});
     function point(u,l){l+=offset;var k=Math.floor(u),f=u-k,a=(k+N)%N,b=(a+1)%N;return new THREE.Vector3(P[a].x+NR[a].x*l,roadY(a,l)+.16,P[a].z+NR[a].z*l).lerp(new THREE.Vector3(P[b].x+NR[b].x*l,roadY(b,l)+.16,P[b].z+NR[b].z*l),f);}
     function line(a,b){var base=v.length/3,du=b[0]-a[0],dl=b[1]-a[1],len=Math.hypot(du*SEG,dl),wu=-dl/len*.16/SEG,wl=du*SEG/len*.16;[[a[0]+wu,a[1]+wl],[a[0]-wu,a[1]-wl],[b[0]+wu,b[1]+wl],[b[0]-wu,b[1]-wl]].forEach(function(p){var q=point(p[0],p[1]);v.push(q.x,q.y,q.z);});ix.push(base,base+1,base+2,base+1,base+3,base+2);}
     for(var j=0;j<3;j++){var u=start+j*.85,w=3.2,pts=[[u,-w],[u+.5,0],[u,w],[u+.25,w],[u+.75,0],[u+.25,-w],[u,-w]];for(var k=0;k<pts.length-1;k++)line(pts[k],pts[k+1]);}
@@ -444,7 +444,7 @@ function updateDriftFX(dt){
     p.m.scale.setScalar(p.spark?0.55*f:p.boosted?1.8+2.5*(1-f):1.2+2*(1-f));
   }
 }
-var boxGeo=new THREE.BoxGeometry(2.2,2.2,2.2), boxMat=new THREE.MeshPhongMaterial({color:0x2a9d8f,shininess:120,specular:0xffffff}), boxMeshes=[];
+var boxGeo=new THREE.BoxGeometry(2.2,2.2,2.2), boxMat=new THREE.MeshPhongMaterial({color:0xffd323,emissive:0xffd323,emissiveIntensity:0.35,shininess:120,specular:0xffffff}), boxMeshes=[];
 for (i=0;i<12;i++){ var bm=new THREE.Mesh(boxGeo,boxMat); scene.add(bm); boxMeshes.push(bm); }
 var mineGeo=new THREE.SphereGeometry(1.1,12,10), mineMat=new THREE.MeshPhongMaterial({color:0x1d1a17,shininess:120,specular:0xffffff}), mineTopGeo=new THREE.SphereGeometry(0.4,8,6), mineTopMat=new THREE.MeshBasicMaterial({color:0xff2a2a}), mineMeshes=[];
 var shotGeo=new THREE.SphereGeometry(0.8,10,8), shotMat=new THREE.MeshBasicMaterial({color:0xff4fa3}), shotMeshes=[];
@@ -698,7 +698,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v129 – TACTICAL BOOST PADS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v130 – YELLOW PICKUPS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
