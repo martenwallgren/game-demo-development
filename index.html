@@ -95,7 +95,7 @@ body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garage
   <button id="goOnline" disabled>Starta online-lopp</button></div>
 </div></div>
 
-<div id="garage"><aside id="garagePanel"><strong id="garageDesignTitle">DESIGNREGLAGE</strong><button id="garageSave" style="display:block;width:100%;background:#16b9bb;color:#07141a;font-weight:bold">Spara design</button><div id="garageSliders"></div><button id="garageDefaults">Återställ design</button><button id="garageCopy">Kopiera värden</button><small id="garageFeedback"></small></aside><div id="garageTop"><strong>3D-GARAGE · Dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
+<div id="garage"><aside id="garagePanel"><strong id="garageDesignTitle">DESIGNREGLAGE</strong><button id="garageSave" style="display:block;width:100%;background:#16b9bb;color:#07141a;font-weight:bold">Spara design</button><div style="display:flex;gap:4px;position:sticky;top:0;background:#101b2a;z-index:3"><button id="garageUndo" style="flex:1">↶ Ångra</button><button id="garageRedo" style="flex:1">↷ Gör om</button></div><div id="garageSliders"></div><button id="garageDefaults">Återställ design</button><button id="garageCopy">Kopiera värden</button><small id="garageFeedback"></small></aside><div id="garageTop"><strong>3D-GARAGE · Dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -496,16 +496,25 @@ u.wheels.forEach(function(w){w.mesh.position.z=w.baseZ+(w.baseZ>0?d.frontZ:d.rea
 }
 function applyDesign(){applyDesignTo(garageCars[garageIndex],designs[garageIndex]);}
 function applyRaceDesigns(){carMeshes.forEach(function(m,i){var c=CREW[i];applyDesignTo(m,designs[c===0x16f5e5?0:c===0xffd323?2:1]);});}
-function syncDesign(){designFields.forEach(function(f){var n=designs[garageIndex][f[0]];document.getElementById('gd_'+f[0]).value=n;document.getElementById('gv_'+f[0]).textContent=n+((f[0]==='driverY'||f[0]==='driverZ'||f[0]==='frontZ'||f[0]==='rearZ'||f[0]==='bodyY')?'':' %');});applyDesign();}
+var designHistory=designs.map(function(d){return {past:[],future:[]};}),designGesture=null;
+function snapshotDesign(d){return Object.assign({},d);}
+function updateHistoryButtons(){var h=designHistory[garageIndex];document.getElementById('garageUndo').disabled=!h.past.length;document.getElementById('garageRedo').disabled=!h.future.length;}
+function recordDesign(i,before){if(JSON.stringify(before)===JSON.stringify(designs[i]))return;var h=designHistory[i];h.past.push(before);h.future.length=0;updateHistoryButtons();}
+function finishDesignGesture(){if(!designGesture)return;var g=designGesture;designGesture=null;recordDesign(g.i,g.before);}
+function travelDesign(back){finishDesignGesture();var h=designHistory[garageIndex],from=back?h.past:h.future,to=back?h.future:h.past;if(!from.length)return;to.push(snapshotDesign(designs[garageIndex]));designs[garageIndex]=from.pop();syncDesign();saveDesign();}
+document.getElementById('garageUndo').onclick=function(){travelDesign(true);};
+document.getElementById('garageRedo').onclick=function(){travelDesign(false);};
+window.addEventListener('pointerup',finishDesignGesture);window.addEventListener('pointercancel',finishDesignGesture);
+function syncDesign(){designFields.forEach(function(f){var n=designs[garageIndex][f[0]];document.getElementById('gd_'+f[0]).value=n;document.getElementById('gv_'+f[0]).textContent=n+((f[0]==='driverY'||f[0]==='driverZ'||f[0]==='frontZ'||f[0]==='rearZ'||f[0]==='bodyY')?'':' %');});applyDesign();updateHistoryButtons();}
 function saveDesign(){applyRaceDesigns();try{localStorage.setItem('garageDesign167',JSON.stringify(designs));return true;}catch(e){return false;}}
 applyRaceDesigns();
 document.getElementById('garageSave').onclick=function(){var ok=saveDesign();document.getElementById('garageFeedback').textContent=ok?'Sparat: '+['Turkos','Röd','Gul'][garageIndex]:'Används i loppet, men lokal sparning misslyckades.';};
-designFields.forEach(function(f){var label=document.createElement('label');label.textContent=f[1];var out=document.createElement('output');out.id='gv_'+f[0];label.appendChild(out);var input=document.createElement('input');input.type='range';input.min=f[2];input.max=f[3];input.step=1;input.id='gd_'+f[0];input.value=f[4];input.addEventListener('input',function(){designs[garageIndex][f[0]]=Number(input.value);syncDesign();saveDesign();document.getElementById('garageFeedback').textContent='';});label.appendChild(input);document.getElementById('garageSliders').appendChild(label);});
-document.getElementById('garageDefaults').onclick=function(){designs[garageIndex]=defaultDesign();syncDesign();saveDesign();};
+designFields.forEach(function(f){var label=document.createElement('label');label.textContent=f[1];var out=document.createElement('output');out.id='gv_'+f[0];label.appendChild(out);var input=document.createElement('input');input.type='range';input.min=f[2];input.max=f[3];input.step=1;input.id='gd_'+f[0];input.value=f[4];input.addEventListener('pointerdown',function(){finishDesignGesture();designGesture={i:garageIndex,before:snapshotDesign(designs[garageIndex])};});input.addEventListener('change',finishDesignGesture);input.addEventListener('input',function(){var before=designGesture?null:snapshotDesign(designs[garageIndex]);designs[garageIndex][f[0]]=Number(input.value);if(before)recordDesign(garageIndex,before);syncDesign();saveDesign();document.getElementById('garageFeedback').textContent='';});label.appendChild(input);document.getElementById('garageSliders').appendChild(label);});
+document.getElementById('garageDefaults').onclick=function(){finishDesignGesture();var before=snapshotDesign(designs[garageIndex]);designs[garageIndex]=defaultDesign();recordDesign(garageIndex,before);syncDesign();saveDesign();};
 document.getElementById('garageCopy').onclick=function(){var value=JSON.stringify({team:['Turkos','Röd','Gul'][garageIndex],design:designs[garageIndex]});var feedback=document.getElementById('garageFeedback');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){feedback.textContent='Kopierat!';},function(){window.prompt('Kopiera värden',value);});else window.prompt('Kopiera värden',value);};
-function selectGarage(n){garageIndex=(n+3)%3;garageCars.forEach(function(m,i){m.visible=i===garageIndex;});document.getElementById('garageName').textContent=['Turkos · Cirkel','Röd · Triangel','Gul · Fyrkant'][garageIndex];document.getElementById('garageDesignTitle').textContent=['TURKOS','RÖD','GUL'][garageIndex]+' – DESIGN';document.getElementById('garageSave').textContent='Spara '+['turkos','röd','gul'][garageIndex];document.getElementById('garageFeedback').textContent='';syncDesign();}
+function selectGarage(n){finishDesignGesture();garageIndex=(n+3)%3;garageCars.forEach(function(m,i){m.visible=i===garageIndex;});document.getElementById('garageName').textContent=['Turkos · Cirkel','Röd · Triangel','Gul · Fyrkant'][garageIndex];document.getElementById('garageDesignTitle').textContent=['TURKOS','RÖD','GUL'][garageIndex]+' – DESIGN';document.getElementById('garageSave').textContent='Spara '+['turkos','röd','gul'][garageIndex];document.getElementById('garageFeedback').textContent='';syncDesign();}
 document.getElementById('openGarage').onclick=function(){try{initGarage();selectGarage(0);document.body.classList.add('garageOpen');}catch(e){console.error(e);alert('Garaget kunde inte öppnas. Du kan fortfarande starta ett lopp.');}};
-document.getElementById('closeGarage').onclick=function(){document.body.classList.remove('garageOpen');};
+document.getElementById('closeGarage').onclick=function(){finishDesignGesture();document.body.classList.remove('garageOpen');};
 document.getElementById('garagePrev').onclick=function(){selectGarage(garageIndex-1);};
 document.getElementById('garageNext').onclick=function(){selectGarage(garageIndex+1);};
 document.getElementById('garageReset').onclick=function(){garageYaw=2.5;garagePitch=.32;};
@@ -786,7 +795,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v173 – BODY HEIGHT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v174 – DESIGN UNDO REDO'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
