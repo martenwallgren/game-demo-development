@@ -202,7 +202,7 @@ function stepCar(c, inp, dt, world){
     c.boostBlend=clamp((c.boostBlend||0)+(boostTarget?dt/0.65:-dt/0.45),0,1);
     var boostEase=c.boostBlend*c.boostBlend*(3-2*c.boostBlend);
     c.driftSpeedBlend=(c.driftSpeedBlend||0)+(driftSpeed-(c.driftSpeedBlend||0))*(1-Math.exp(-5*dt));
-    var top = (MAXV*(c.isBot?c.skill:1)*(1+(c.catchup||0)) + Math.max(c.driftSpeedBlend,18*boostEase,12*slipEase))*speedPercent/100;
+    var top = (MAXV*(c.isBot?c.skill:1)*(1+(c.catchup||0)) + Math.max(c.driftSpeedBlend,18*boostEase,22*slipEase))*speedPercent/100;
     var target = inp.brake ? 10 : top;
     c.v += (target-c.v)*(inp.brake?1.35:3.4+2.1*boostEase)*dt;
     var sf = clamp(c.v/20,0,1), rate;
@@ -289,7 +289,7 @@ function updateSlipstream(world,dt){
  var cs=world.cars,others=cs.slice();if(online&&world.player&&!world.player.isBot&&world===windowWorldForSlip())for(var key in remotes)if(inRace(remotes[key]))others.push(remotes[key]);
  for(var i=0;i<cs.length;i++){var c=cs[i],draft=false;c.slipCooldown=Math.max(0,(c.slipCooldown||0)-dt);c.slipFlash=Math.max(0,(c.slipFlash||0)-dt);c.slipPulse=Math.max(0,(c.slipPulse||0)-dt);
  if(c.v>14&&!c.spin&&!c.drift&&c.boost<=0&&c.slipCooldown<=0){for(var j=0;j<others.length;j++){var b=others[j];if(b===c||b.v<12||Math.abs(c.y-b.y)>2.5||Math.cos(c.h-b.h)<.78)continue;var dx=b.x-c.x,dz=b.z-c.z,forward=dx*Math.sin(b.h)+dz*Math.cos(b.h),side=dx*Math.cos(b.h)-dz*Math.sin(b.h);if(forward>4.5&&forward<30&&Math.abs(side)<3.3+forward*.045){draft=true;break;}}}
- c.slipCloudTarget=draft?1:0;c.slipCharge=clamp((c.slipCharge||0)+(draft?dt/.9:-dt*.9),0,1);if(c.slipCharge>=1){c.slipBoost=2.8;c.slipCharge=0;c.slipCooldown=3.8;c.slipFlash=2.8;}
+ c.slipCloudTarget=draft?1:0;c.slipCharge=clamp((c.slipCharge||0)+(draft?dt/.9:-dt*.9),0,1);if(c.slipCharge>=1){c.slipBoost=3.4;c.slipCharge=0;c.slipCooldown=4.4;c.slipFlash=3.4;}
  }
 }
 function windowWorldForSlip(){return world;}
@@ -625,8 +625,8 @@ var slipClouds=[],slipCloudTexture=null;
 function updateSlipClouds(dt,t){
  if(!slipCloudTexture){var cv=document.createElement('canvas');cv.width=cv.height=128;var cx=cv.getContext('2d'),g=cx.createRadialGradient(64,64,3,64,64,64);g.addColorStop(0,'rgba(255,255,255,.65)');g.addColorStop(.4,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(0,0,128,128);slipCloudTexture=new THREE.CanvasTexture(cv);}
  var cs=world.cars;
- for(var i=0;i<Math.max(cs.length,slipClouds.length);i++){var c=cs[i],fx=slipClouds[i];if(!fx&&c){fx={level:0,sprites:[]};for(var j=0;j<7;j++){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:slipCloudTexture,transparent:true,opacity:0,depthWrite:false}));scene.add(sp);fx.sprites.push(sp);}slipClouds[i]=fx;}if(!fx)continue;
- var target=c&&!c.spin?Math.max(c.slipCloudTarget||0,(c.slipBlend||0)*.65):0;fx.level+=(target-fx.level)*(1-Math.exp(-5*dt));for(var j=0;j<fx.sprites.length;j++){var sp=fx.sprites[j];sp.visible=!!c&&fx.level>.015;if(!sp.visible)continue;var phase=t*.001+j*1.7,side=Math.sin(phase)*1.8,back=.5+j*.65;sp.position.set(c.x-Math.sin(c.h)*back+Math.cos(c.h)*side,c.y+.65+.3*Math.sin(phase*1.3),c.z-Math.cos(c.h)*back-Math.sin(c.h)*side);sp.scale.set(3.2+j*.24,1.8+j*.12,1);sp.material.color.setHex(c.teamColor||0x16f5e5);sp.material.opacity=fx.level*.16;}}
+ for(var i=0;i<Math.max(cs.length,slipClouds.length);i++){var c=cs[i],fx=slipClouds[i];if(!fx&&c){fx={level:0,sprites:[]};for(var j=0;j<11;j++){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:slipCloudTexture,transparent:true,opacity:0,depthWrite:false}));scene.add(sp);fx.sprites.push(sp);}slipClouds[i]=fx;}if(!fx)continue;
+ var target=c&&!c.spin?Math.max(c.slipCloudTarget||0,(c.slipBlend||0)):0;fx.level+=(target-fx.level)*(1-Math.exp(-5*dt));for(var j=0;j<fx.sprites.length;j++){var sp=fx.sprites[j];sp.visible=!!c&&fx.level>.015;if(!sp.visible)continue;var phase=t*.001+j*1.7,side=Math.sin(phase)*2.1,back=.3+j*.65;sp.position.set(c.x-Math.sin(c.h)*back+Math.cos(c.h)*side,c.y+.65+.3*Math.sin(phase*1.3),c.z-Math.cos(c.h)*back-Math.sin(c.h)*side);sp.scale.set(4.1+j*.24,2.3+j*.12,1);sp.material.color.setHex(c.teamColor||0x16f5e5);sp.material.opacity=fx.level*(.24+.09*(c.slipBlend||0));}}
 }
 function updateDriftFX(dt){
   for(var i=0;i<fxPool.length;i++){
@@ -917,7 +917,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v241 – SLIPSTREAM CLOUD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v242 – STRONGER SLIPSTREAM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
