@@ -39,6 +39,7 @@
   #raceMenu {position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:12px}
   #raceMenu section {background:#1d1a17;color:#fff;padding:18px;border-radius:16px;width:320px;max-height:100%;overflow:auto}
   #raceMenu [hidden] {display:none !important}
+  #raceMenu button[aria-pressed="true"] {background:#d8322a}
   #raceMenu button {touch-action:manipulation;cursor:pointer}
   #raceMenu input {width:100%;margin:8px 0 16px}
 </style>
@@ -76,7 +77,7 @@
   <button id="goOnline" disabled>Starta online-lopp</button>
 </div></div>
 
-<div id="raceMenu"><section><div id="raceOptions"><h2>Meny</h2><button class="opt" id="resumeRace">Fortsätt spela</button><button class="opt" id="openGarage">Garage</button><button class="opt" id="exitRace">Avsluta loppet</button></div><div id="garagePanel" hidden><h2>Garage</h2><label>Karossfärg<input id="paintColor" type="color" value="#d8322a"></label><label>Ljushet: svart – vit<input id="paintLight" type="range" min="0" max="100" value="50"></label><button class="opt" id="garageBack">Tillbaka</button><button class="opt" id="garageResume">Fortsätt spela</button></div></section></div>
+<div id="raceMenu"><section><div id="raceOptions"><h2>Meny</h2><button class="opt" id="resumeRace">Fortsätt spela</button><button class="opt" id="openGarage">Garage</button><button class="opt" id="exitRace">Avsluta loppet</button></div><div id="garagePanel" hidden><h2>Garage</h2><button class="opt" id="bodyTab">Kaross</button><button class="opt" id="helmetTab">Hjälm</button><div id="bodySettings"><label>Karossfärg<input id="paintColor" type="color" value="#d8322a"></label><label>Ljushet: svart – vit<input id="paintLight" type="range" min="0" max="100" value="50"></label></div><div id="helmetSettings" hidden><label>Hjälmfärg<input id="helmetColor" type="color" value="#1d1a17"></label><label>Ljushet: svart – vit<input id="helmetLight" type="range" min="0" max="100" value="50"></label></div><button class="opt" id="garageBack">Tillbaka</button><button class="opt" id="garageResume">Fortsätt spela</button></div></section></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -274,7 +275,7 @@ function carMesh(color){
   var glow=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshBasicMaterial({color:0x66ccff})); glow.position.set(0,0.5,-2.3); glow.visible=false; tilt.add(glow);
   var flame=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.4,10),new THREE.MeshBasicMaterial({color:0xffa53a})); flame.rotation.x=-Math.PI/2; flame.position.set(0,0.95,-3.3); flame.visible=false; tilt.add(flame);
   var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28})); sh.rotation.x=-Math.PI/2; sh.position.y=0.08; g.add(sh);
-  g.userData={tilt:tilt,glow:glow,flame:flame,body:body}; scene.add(g); return g;
+  g.userData={tilt:tilt,glow:glow,flame:flame,body:body,helmet:helmet}; scene.add(g); return g;
 }
 var carMeshes=CREW.map(carMesh);
 var boxGeo=new THREE.BoxGeometry(2.2,2.2,2.2), boxMat=new THREE.MeshPhongMaterial({color:0x2a9d8f,shininess:120,specular:0xffffff}), boxMeshes=[];
@@ -349,6 +350,11 @@ document.getElementById('rear').addEventListener('click',function(){ rearMode=1-
 var raceMenu=document.getElementById('raceMenu'), garagePanel=document.getElementById('garagePanel'), raceOptions=document.getElementById('raceOptions'), menuOpen=false;
 var paintColor=document.getElementById('paintColor'), paintLight=document.getElementById('paintLight'), customPaint=false;
 function applyPaint(){ customPaint=true; var c=new THREE.Color(paintColor.value), v=Number(paintLight.value)/100; c.lerp(new THREE.Color(v<0.5?0x000000:0xffffff),Math.abs(v-0.5)*2); carMeshes[0].userData.body.material.color.copy(c); }
+var helmetColor=document.getElementById('helmetColor'), helmetLight=document.getElementById('helmetLight');
+function applyHelmet(){var c=new THREE.Color(helmetColor.value),v=Number(helmetLight.value)/100;c.lerp(new THREE.Color(v<0.5?0x000000:0xffffff),Math.abs(v-0.5)*2);carMeshes[0].userData.helmet.material.color.copy(c);}
+helmetColor.addEventListener('input',applyHelmet);helmetLight.addEventListener('input',applyHelmet);
+function garageTab(helmet){document.getElementById('bodySettings').hidden=helmet;document.getElementById('helmetSettings').hidden=!helmet;document.getElementById('bodyTab').setAttribute('aria-pressed',String(!helmet));document.getElementById('helmetTab').setAttribute('aria-pressed',String(helmet));}
+document.getElementById('bodyTab').onclick=function(){garageTab(false);};document.getElementById('helmetTab').onclick=function(){garageTab(true);};garageTab(false);
 paintColor.addEventListener('input',applyPaint); paintLight.addEventListener('input',applyPaint);
 function showRacePanel(garage){ raceOptions.hidden=garage; garagePanel.hidden=!garage; raceOptions.style.display=garage?'none':'block'; garagePanel.style.display=garage?'block':'none'; }
 function closeRaceMenu(){ menuOpen=false; raceMenu.style.display='none'; showRacePanel(false); }
@@ -506,7 +512,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v12'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v13'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
