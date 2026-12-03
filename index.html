@@ -66,6 +66,7 @@
 body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garagePanel *{touch-action:pan-y;} #garagePanel{overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2;} #garagePanel input[type=range]{touch-action:none;} #garagePanel button{touch-action:manipulation;} #garage canvas{touch-action:none;}
 #garagePanel input.garageNumber{display:inline-block;float:right;width:64px;height:24px;margin:-3px 0 3px 5px;padding:2px 4px;background:#23374b;color:#e8ffff;border:1px solid #527185;border-radius:4px;text-align:right;font-size:16px;touch-action:manipulation;user-select:text;-webkit-user-select:text;} #garagePanel input[type=range]{clear:both;} #garagePanel label{display:flow-root;}
 #lapNotice{position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;white-space:nowrap;font-family:'Orbitron','Courier New',monospace;font-weight:900;font-size:clamp(28px,9vh,80px);letter-spacing:.06em;color:#bafffa;-webkit-text-stroke:1px #16f5e5;text-shadow:0 0 8px #16f5e5,0 0 24px #16f5e599;opacity:0;} body.racing #lapNotice.show{animation:lapFlash 1.8s both;} @keyframes lapFlash{0%{opacity:0;} 10%,70%{opacity:1;} 100%{opacity:0;}}
+#settingsScreen{display:none;position:fixed;inset:0;z-index:10001;background:#080f19;color:#e8ffff;padding:12px;box-sizing:border-box;overflow-y:auto;touch-action:pan-y;} body.settingsOpen,body.settingsOpen #settingsScreen{touch-action:auto;} body.settingsOpen #settingsScreen{display:block;touch-action:pan-y;} body.settingsOpen #overlay{visibility:hidden;} #settingsScreen header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#080f19;z-index:2;padding:6px 0;} #settingsScreen #cameraTune,#settingsScreen #pauseTune{max-height:none!important;overflow:visible!important;width:100%;max-width:620px;margin:0 auto!important;box-sizing:border-box;touch-action:pan-y;} #settingsScreen label{padding:5px 0;touch-action:pan-y;} #settingsScreen input[type=range]{touch-action:none!important;} #settingsScreen button{touch-action:manipulation;} 
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@ body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garage
   <button id="goOnline" disabled>Starta online-lopp</button></div>
 </div></div>
 
-<div id="garage"><aside id="garagePanel"><strong id="garageDesignTitle">DESIGNREGLAGE</strong><button id="garageSave" style="display:block;width:100%;background:#16b9bb;color:#07141a;font-weight:bold">Spara design</button><div style="display:flex;gap:4px;position:sticky;top:0;background:#101b2a;z-index:3"><button id="garageUndo" style="flex:1">↶ Ångra</button><button id="garageRedo" style="flex:1">↷ Gör om</button></div><div id="garageCategories" style="display:flex;flex-wrap:wrap;gap:2px"></div><div id="garageSliders"></div><button id="garageDefaults">Återställ design</button><button id="garageCopy">Kopiera värden</button><small id="garageFeedback"></small></aside><div id="garageTop"><strong>3D-GARAGE · Tryck på del / dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
+<section id="settingsScreen"><header><strong id="settingsTitle"></strong><button id="settingsBack" type="button">Tillbaka</button></header><div id="settingsContent"></div></section><div id="garage"><aside id="garagePanel"><strong id="garageDesignTitle">DESIGNREGLAGE</strong><button id="garageSave" style="display:block;width:100%;background:#16b9bb;color:#07141a;font-weight:bold">Spara design</button><div style="display:flex;gap:4px;position:sticky;top:0;background:#101b2a;z-index:3"><button id="garageUndo" style="flex:1">↶ Ångra</button><button id="garageRedo" style="flex:1">↷ Gör om</button></div><div id="garageCategories" style="display:flex;flex-wrap:wrap;gap:2px"></div><div id="garageSliders"></div><button id="garageDefaults">Återställ design</button><button id="garageCopy">Kopiera värden</button><small id="garageFeedback"></small></aside><div id="garageTop"><strong>3D-GARAGE · Tryck på del / dra för att rotera</strong><button id="closeGarage">Tillbaka</button></div><div id="garageBottom"><button id="garagePrev">◀</button><span id="garageName">Turkos</span><button id="garageNext">▶</button><button id="garageReset">Återställ vy</button></div></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -110,12 +111,12 @@ body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garage
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(type){
   document.addEventListener(type,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false,capture:true});
 });
-function blockMultiTouch(e){ if(e.target.closest&&e.target.closest('#garagePanel'))return; if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
+function blockMultiTouch(e){ if(e.target.closest&&e.target.closest('#garagePanel,#settingsScreen'))return; if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
 document.addEventListener('touchstart',blockMultiTouch,{passive:false,capture:true});
 document.addEventListener('touchmove',blockMultiTouch,{passive:false,capture:true});
 var lastGameTap=0;
 document.addEventListener('touchend',function(e){
-  if(e.target.closest&&e.target.closest('#garagePanel'))return;
+  if(e.target.closest&&e.target.closest('#garagePanel,#settingsScreen'))return;
   if(document.getElementById('overlay').style.display!=='none') return;
   var now=Date.now();
   if((e.touches.length>0 || now-lastGameTap<350) && e.cancelable) e.preventDefault();
@@ -632,14 +633,17 @@ function hashCol(s){ var h=0; for (var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(
 function r2(v){ return Math.round(v*100)/100; }
 var pausedState=null,resumeRace=document.getElementById('resumeRace'),pauseTuneButton=document.getElementById('pauseTuneButton'),pauseTune=document.getElementById('pauseTune');
 function refreshPauseTune(){['normal','curve','dead'].forEach(function(k){document.getElementById('pause_'+k).value=tune[k];document.getElementById('pauseOut_'+k).textContent=tune[k].toFixed(2);});}
-pauseTuneButton.onclick=function(){cameraPanel.style.display='none';refreshPauseTune();pauseTune.style.display=pauseTune.style.display==='none'?'block':'none';};
+pauseTuneButton.onclick=function(){refreshPauseTune();openSettings('styrning');};
 ['normal','curve','dead'].forEach(function(k){document.getElementById('pause_'+k).oninput=function(){tune[k]=Number(this.value);syncTune();refreshPauseTune();};});
 document.getElementById('pauseResetTune').onclick=function(){['normal','curve','dead'].forEach(function(k){tune[k]=tuneDefaults[k];});syncTune();refreshPauseTune();};
 var cameraDefaults={"fov":66,"height":5.4,"pitch":0,"distance":10.2,"follow":3.8,"boost":4},cameraTune=Object.assign({},cameraDefaults),cameraPanel=document.getElementById('cameraTune');
 try{var cs=JSON.parse(localStorage.getItem('cameraTune194')||'{}');Object.keys(cameraTune).forEach(function(k){if(Number.isFinite(cs[k]))cameraTune[k]=cs[k];});}catch(e){}
 function syncCameraTune(){Object.keys(cameraTune).forEach(function(k){var el=document.getElementById('camTune_'+k);el.value=cameraTune[k];cameraTune[k]=Number(el.value);document.getElementById('camOut_'+k).textContent=cameraTune[k].toFixed(1);});try{localStorage.setItem('cameraTune194',JSON.stringify(cameraTune));}catch(e){}}
 Object.keys(cameraTune).forEach(function(k){document.getElementById('camTune_'+k).oninput=function(){cameraTune[k]=Number(this.value);syncCameraTune();};});
-document.getElementById('cameraTuneButton').onclick=function(){var open=cameraPanel.style.display==='none';cameraPanel.style.display=open?'block':'none';if(open){pauseTune.style.display='none';document.getElementById('tunePanel').open=false;}syncCameraTune();};
+document.getElementById('cameraTuneButton').onclick=function(){syncCameraTune();openSettings('kamera');};
+var settingsContent=document.getElementById('settingsContent');settingsContent.appendChild(cameraPanel);settingsContent.appendChild(pauseTune);
+function openSettings(kind){document.getElementById('settingsTitle').textContent=kind==='kamera'?'JUSTERA KAMERA':'JUSTERA STYRNING';cameraPanel.style.display=kind==='kamera'?'block':'none';pauseTune.style.display=kind==='styrning'?'block':'none';document.body.classList.add('settingsOpen');document.getElementById('settingsScreen').scrollTop=0;}
+document.getElementById('settingsBack').onclick=function(){document.body.classList.remove('settingsOpen');cameraPanel.style.display='none';pauseTune.style.display='none';};
 document.getElementById('cameraReset').onclick=function(){cameraTune=Object.assign({},cameraDefaults);syncCameraTune();};document.getElementById('cameraCopy').onclick=function(){var txt=JSON.stringify(cameraTune);if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(function(){prompt('Kopiera kameravärden',txt);});else prompt('Kopiera kameravärden',txt);};syncCameraTune();
 function hidePauseTune(){pauseTuneButton.style.display='block';pauseTune.style.display='none';cameraPanel.style.display='none';}
 function startRace(onl, id){
@@ -829,7 +833,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v195 – START MENU TUNING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v196 – DEDICATED SETTINGS SCREENS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
