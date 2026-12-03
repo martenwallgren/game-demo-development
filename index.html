@@ -265,7 +265,7 @@ function stepCar(c, inp, dt, world){
 }
 var SEG=1; (function(){ var L=0; for (var i=0;i<N;i++) L+=P[i].distanceTo(P[(i+1)%N]); SEG=L/N; })();
 function quickGrenadeTarget(c){var x=c.x+Math.sin(c.h)*45,z=c.z+Math.cos(c.h)*45,k=c.idx,best=Infinity;for(var j=-25;j<=25;j++){var i=(c.idx+j+N)%N,dd=(P[i].x-x)**2+(P[i].z-z)**2;if(dd<best){best=dd;k=i;}}return {x:x,z:z,y:surfaceAt(k,x,z)+.15};}
-function grenadeTarget(c,dx,dy){var k=(c.idx+Math.round(clamp(20-dy*.35,5,55)/SEG)+N)%N,lat=clamp((c.x-P[c.idx].x)*NR[c.idx].x+(c.z-P[c.idx].z)*NR[c.idx].z+dx*.13,-HW,HW);return {x:P[k].x+NR[k].x*lat,y:roadY(k,lat)+.15,z:P[k].z+NR[k].z*lat};}
+function grenadeTarget(c,dx,dy){var k=(c.idx+Math.round((dy>12?-clamp(12+(dy-12)*.35,12,55):clamp(20-dy*.35,5,55))/SEG)+N)%N,lat=clamp((c.x-P[c.idx].x)*NR[c.idx].x+(c.z-P[c.idx].z)*NR[c.idx].z+dx*.13,-HW,HW);return {x:P[k].x+NR[k].x*lat,y:roadY(k,lat)+.15,z:P[k].z+NR[k].z*lat};}
 function addShotBurst(world,sh){if(!sh.straight)shotPos(sh);world.shots.push(sh);}
 function shotPos(s){ var f=((s.s%N)+N)%N, i=Math.floor(f), t=f-i, a=P[i], b=P[(i+1)%N], n=NR[i]; s.x=a.x+(b.x-a.x)*t+n.x*s.lat; s.z=a.z+(b.z-a.z)*t+n.z*s.lat; s.y=roadY(i,s.lat)*(1-t)+roadY((i+1)%N,s.lat)*t+1; }
 function botInput(c, world){
@@ -725,7 +725,7 @@ var ib=document.getElementById('item'),ib2=document.getElementById('item2'), ix0
 var aimTarget=0,grenadeDrag=null,grenadeShown=null,grenadeMoved=false;
 [ib,ib2].forEach(function(button){button.addEventListener('pointerdown',function(e){ if(iid!==null||inp.fire!==null)return;if(button===ib2){var p=world.player;if(!p.reserve)return;var tmp=p.item;p.item=p.reserve;p.reserve=tmp;}if(!world.player.item)return;iid=e.pointerId; ix0=e.clientX; iy0=e.clientY; grenadeDrag=world.player.item==='GRANAT'?{x:0,y:0}:null;grenadeShown=null;grenadeMoved=false;aimAng=world.player.item==='MINA'||grenadeDrag?null:0; aimTarget=0; try{button.setPointerCapture(iid);}catch(_){} e.preventDefault(); });
 button.addEventListener('pointermove',function(e){ if(e.pointerId!==iid||world.player.item==='MINA') return; var dx=e.clientX-ix0, dy=e.clientY-iy0; if(grenadeDrag){if(dx*dx+dy*dy>144)grenadeMoved=true;if(grenadeMoved)grenadeDrag={x:dx,y:dy};return;}if(dx*dx+dy*dy>144)aimTarget=Math.atan2(dx,-dy); });
-button.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=null; inp.grenadeTarget=grenadeDrag?(grenadeMoved?(grenadeShown||grenadeTarget(world.player,grenadeDrag.x,grenadeDrag.y)):quickGrenadeTarget(world.player)):null;grenadeShown=null;grenadeDrag=null; inp.fire=aimAng||0; inp.mine=false; aimAng=null; });
+button.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=null; inp.grenadeTarget=grenadeDrag?(grenadeMoved?(grenadeTarget(world.player,grenadeDrag.x,grenadeDrag.y)):quickGrenadeTarget(world.player)):null;grenadeShown=null;grenadeDrag=null; inp.fire=aimAng||0; inp.mine=false; aimAng=null; });
 button.addEventListener('pointercancel',function(){ iid=null; grenadeDrag=null; aimAng=null; });});
 window.addEventListener('keydown',function(e){ keys[e.code]=true; if(e.code==='KeyE'||e.code==='Enter') inp.fire=0; if(e.code==='Space'||e.code.indexOf('Arrow')===0) e.preventDefault(); });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
@@ -970,11 +970,11 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v285 – BIGGER GROUND GRENADE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v286 – REAR GRENADE AIM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
-  var on=aimAng!==null && Math.abs(wrapA(aimTarget))>Math.PI/2 && state==='race' && mirR!==false;
+  var on=((aimAng!==null && Math.abs(wrapA(aimTarget))>Math.PI/2)||(grenadeDrag&&grenadeMoved&&grenadeDrag.y>12)) && state==='race' && mirR!==false;
   mirEl.style.display=on?'block':'none'; if (!on) return;
   if (!mirR){ try{ mirR=new THREE.WebGLRenderer({canvas:mirEl,antialias:false}); mirR.setPixelRatio(1); mirR.setSize(300,104,false); }catch(e){ mirR=false; mirEl.style.display='none'; return; } }
   var fx=Math.sin(pl.h), fz=Math.cos(pl.h);
@@ -992,7 +992,7 @@ function drawMap(){
 }
 function exportSettings(){return {garageDesign167:JSON.stringify(designs),steeringTune:JSON.stringify(tune),cameraTune194:JSON.stringify(cameraTune),speedTune214:String(speedPercent)};}
 function copySettingsText(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){msg.textContent='Kopierat!';},function(){window.prompt('Kopiera:',value);});}else window.prompt('Kopiera:',value);}
-document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','285');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
+document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','286');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
 document.getElementById('publishValues').onclick=function(){copySettingsText(JSON.stringify(exportSettings()));};
 requestAnimationFrame(frame);
 })();
