@@ -338,6 +338,18 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-180; scene.add(ground);
  var span=HW+3;
  for(var j=-20;j<=0;j+=4){var h=16,baseL=pt(j,-span,0),baseR=pt(j,span,0),shoulderL=pt(j,-span,12),shoulderR=pt(j,span,12),topL=pt(j,-span+4,h),topR=pt(j,span-4,h),p=[baseL,shoulderL,topL,topR,shoulderR,baseR];for(var k=0;k<p.length-1;k++){beam(p[k],p[k+1],1.65,metal);beam(p[k].clone().add(new THREE.Vector3(0,.05,0)),p[k+1].clone().add(new THREE.Vector3(0,.05,0)),1.78,white);} }
 })();
+// Illuminated starting grid markers, aligned to each offline car.
+(function startGridMarkers(){
+ var mats=[0x16f5e5,0xff2020,0xffd323].map(function(c){return new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,depthWrite:false});});
+ for(var k=0;k<21;k++){
+ var idx=(N+FINISH-24-Math.floor(k/2)*4)%N,lat=k%2?4:-4,mat=mats[k===20?0:k%2===0?1:2],v=[],ix=[];
+ function point(x,z){var q=P[idx],n=NR[idx],t=TN[idx];return [q.x+n.x*(lat+x)+t.x*z,roadY(idx,lat+x)+.16,q.z+n.z*(lat+x)+t.z*z];}
+ function strip(x1,z1,x2,z2,width){var dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),nx=-dz/len*width/2,nz=dx/len*width/2,a=v.length/3;[[x1+nx,z1+nz],[x1-nx,z1-nz],[x2-nx,z2-nz],[x2+nx,z2+nz]].forEach(function(p){v.push.apply(v,point(p[0],p[1]));});ix.push(a,a+1,a+2,a,a+2,a+3);}
+ for(var side=-1;side<=1;side+=2){strip(side*2.7,3.8,side*2.7,5.4,.15);strip(side*2.7,5.4,side*1.6,5.4,.15);strip(side*1.3,4.0,0,4.8,.18);}
+ strip(-.65,5.8,.65,5.8,.13);
+ var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);scene.add(new THREE.Mesh(g,mat));
+ }
+})();
 var leaderPosts=new THREE.MeshBasicMaterial({color:0xff2020});
 (function speedDetail(){
  var marks=new THREE.MeshBasicMaterial({color:0x536779,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide});
@@ -863,7 +875,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v214 – SPEED TUNING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v215 – NEON START GRID'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
