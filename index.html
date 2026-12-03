@@ -36,13 +36,16 @@
   #count { position:fixed; inset:0; display:none; align-items:center; justify-content:center; font-size:110px; font-weight:900; color:#1d1a17; text-shadow:0 4px 0 #f4ead6; pointer-events:none; }
   @media (orientation:portrait) { #rot { display:block; } }
   #rot { display:none; color:#ffb347; font-weight:700; }
+  #raceMenu {position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:12px}
+  #raceMenu section {background:#1d1a17;color:#fff;padding:18px;border-radius:16px;width:320px;max-height:100%;overflow:auto}
+  #raceMenu input {width:100%;margin:8px 0 16px}
 </style>
 </head>
 <body>
 <div id="hud">
   <div class="chip"><small>PLATS</small><span id="pos">1/6</span></div>
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
-  <div class="chip" id="quit" style="pointer-events:auto">✕ Avsluta</div>
+  <div class="chip" id="quit" style="pointer-events:auto">☰ Meny</div>
 </div>
 <canvas id="map" width="220" height="220"></canvas>
 <canvas id="mirror" width="300" height="104"></canvas>
@@ -71,6 +74,7 @@
   <button id="goOnline" disabled>Starta online-lopp</button>
 </div></div>
 
+<div id="raceMenu"><section><div id="raceOptions"><h2>Meny</h2><button class="opt" id="resumeRace">Fortsätt spela</button><button class="opt" id="openGarage">Garage</button><button class="opt" id="exitRace">Avsluta loppet</button></div><div id="garagePanel" hidden><h2>Garage</h2><label>Karossfärg<input id="paintColor" type="color" value="#d8322a"></label><label>Ljushet: svart – vit<input id="paintLight" type="range" min="0" max="100" value="50"></label><button class="opt" id="garageBack">Tillbaka</button><button class="opt" id="garageResume">Fortsätt spela</button></div></section></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script>
@@ -333,14 +337,25 @@ function num(v,d){ v=Number(v); return isFinite(v)?v:d; }
 function hashCol(s){ var h=0; for (var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h%CREW.length; }
 function r2(v){ return Math.round(v*100)/100; }
 function startRace(onl, id){
-  online=onl; var slot=0, cnt=1;
+  closeRaceMenu(); online=onl; var slot=0, cnt=1;
   if (onl){ curRace=id; var ks=Object.keys(remotes); if(myPeer) ks.push(myPeer); ks.sort(); cnt=ks.length; slot=Math.max(0,ks.indexOf(myPeer)); }
   else if (room) room.presence({x:null,rr:null}).catch(function(){});
   world=newWorld(onl,slot,cnt); tiltLane=(world.player.x-P[world.player.idx].x)*NR[world.player.idx].x+(world.player.z-P[world.player.idx].z)*NR[world.player.idx].z; camH=world.player.h; state='count'; countT=3; ov.style.display='none'; elCount.style.display='flex';
 }
 go.addEventListener('click',function(){ startRace(false,0); });
 document.getElementById('rear').addEventListener('click',function(){ rearMode=1-rearMode; this.textContent=rearMode?'Bakåt: lägg mina':'Bakåt: backspegel och skott'; });
-document.getElementById('quit').addEventListener('click',function(){ if(state==='menu') return; state='menu'; online=false; elCount.style.display='none'; msg.textContent='Loppet avslutat.'; ov.style.display='flex'; if(room) room.presence({x:null,rr:null}).catch(function(){}); });
+var raceMenu=document.getElementById('raceMenu'), garagePanel=document.getElementById('garagePanel'), raceOptions=document.getElementById('raceOptions'), menuOpen=false;
+var paintColor=document.getElementById('paintColor'), paintLight=document.getElementById('paintLight'), customPaint=false;
+function applyPaint(){ customPaint=true; var c=new THREE.Color(paintColor.value), v=Number(paintLight.value)/100; c.lerp(new THREE.Color(v<0.5?0x000000:0xffffff),Math.abs(v-0.5)*2); carMeshes[0].userData.body.material.color.copy(c); }
+paintColor.addEventListener('input',applyPaint); paintLight.addEventListener('input',applyPaint);
+function closeRaceMenu(){ menuOpen=false; raceMenu.style.display='none'; }
+function resetControls(){ tSteer=0;tBrake=false;keys={};aimAng=null;inp.fire=null;inp.mine=false;inp.drift=false; }
+document.getElementById('quit').addEventListener('click',function(){ if(state!=='race'&&state!=='count')return; if(menuOpen){closeRaceMenu();return;} resetControls();menuOpen=true;garagePanel.hidden=true;raceOptions.hidden=false;raceMenu.style.display='flex'; });
+document.getElementById('openGarage').onclick=function(){ if(!customPaint)paintColor.value='#'+carMeshes[0].userData.body.material.color.getHexString();raceOptions.hidden=true;garagePanel.hidden=false; };
+document.getElementById('garageBack').onclick=function(){garagePanel.hidden=true;raceOptions.hidden=false;};
+document.getElementById('resumeRace').onclick=closeRaceMenu;
+document.getElementById('garageResume').onclick=closeRaceMenu;
+document.getElementById('exitRace').addEventListener('click',function(){ closeRaceMenu(); if(state==='menu') return; state='menu'; online=false; elCount.style.display='none'; msg.textContent='Loppet avslutat.'; ov.style.display='flex'; if(room) room.presence({x:null,rr:null}).catch(function(){}); });
 goOn.addEventListener('click',function(){ if(!room) return; var id=Math.max(Date.now(),curRace+1); for (var rk0 in remotes) id=Math.max(id,remotes[rk0].race+1); room.presence({r:id}).catch(function(){}); startRace(true,id); });
 function updateStatus(){
   if (!room){ goOn.disabled=true; return; }
@@ -352,7 +367,7 @@ function onPeers(ch){
   ch.left.forEach(function(p){ var r=remotes[p.peer]; if(r){ scene.remove(r.mesh); delete remotes[p.peer]; } });
   ch.joined.concat(ch.updated).forEach(function(p){
     if (p.kind!=='viewer') return;
-    if (p.isMe && p.sameTab){ if(!myPeer){ myPeer=p.peer; carMeshes[0].userData.body.material.color.setHex(CREW[hashCol(myPeer)]); } return; }
+    if (p.isMe && p.sameTab){ if(!myPeer){ myPeer=p.peer; if(!customPaint) carMeshes[0].userData.body.material.color.setHex(CREW[hashCol(myPeer)]); } return; }
     var q=p.presence||{}, r=remotes[p.peer], first=!r, s=q.s, race=num(q.r,0);
     if (first){ r=remotes[p.peer]={mesh:carMesh(CREW[hashCol(String(p.peer))]),x:0,z:0,y:0,tx:0,tz:0,ty:0,h:0,v:0,drift:0,boost:0,spin:0,prog:0,rid:0,active:false,race:race,shot:Array.isArray(s)?num(s[0],0):0,mine:Array.isArray(q.m)?num(q.m[0],0):0,kill:typeof q.k==='string'?q.k:'',key:String(p.peer)}; r.mesh.visible=false; }
     if (typeof q.x==='number'){
@@ -435,10 +450,10 @@ var NONE={steer:0,brake:true,drift:false,fire:null};
 function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
-  if (state==='count'){ countT-=dt; elCount.textContent=countT>0?Math.ceil(countT):'KÖR'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0) state='race'; }
-  if (state==='race'||state==='done'){
+  if ((!menuOpen||online) && state==='count'){ countT-=dt; elCount.textContent=countT>0?Math.ceil(countT):'KÖR'; if(countT<=-0.6){ elCount.style.display='none'; } if(countT<=0) state='race'; }
+  if ((!menuOpen||online) && (state==='race'||state==='done')){
     if (countT>-0.6){ countT-=dt; if(countT<=-0.6) elCount.style.display='none'; }
-    readInput(); acc+=dt;
+    readInput(); if(menuOpen){inp.steer=0;inp.brake=true;inp.drift=false;inp.fire=null;inp.mine=false;} acc+=dt;
     while (acc>=1/60){ stepWorld(world, state==='race'?inp:NONE, 1/60); inp.fire=null; inp.mine=false; acc-=1/60; }
     if (online){
       var me=world.player, k0;
@@ -448,7 +463,7 @@ function frame(t){
       if (world.minehit){ lastKill=world.minehit; world.minehit=null; }
       if (room) room.presence({x:r2(me.x),z:r2(me.z),y:r2(me.y),h:r2(me.h),v:r2(me.v),d:me.drift,b:me.boost>0?1:0,sp:me.spin>0?1:0,p:me.prog,rr:curRace,s:lastShot,m:lastMine,k:lastKill}).catch(function(){});
     }
-    if (state==='race' && world.player.lap>=LAPS){ state='done'; finishPos=rank();
+    if (state==='race' && world.player.lap>=LAPS){ state='done'; closeRaceMenu(); finishPos=rank();
       msg.textContent='Du kom '+finishPos+':'+(finishPos<3?'a':'e')+' av '+total+' på '+world.time.toFixed(1)+' sekunder.'; ov.style.display='flex'; }
   }
   // sync meshes
@@ -488,7 +503,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v10'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v11'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
