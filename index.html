@@ -349,8 +349,8 @@ function carMesh(color){
   // Soft rear neon glow, one inexpensive textured plane per vehicle.
   var tc=document.createElement('canvas');tc.width=64;tc.height=128;var tx=tc.getContext('2d'),grad=tx.createRadialGradient(32,64,0,32,64,32);tx.save();tx.scale(1,2);var gg=tx.createRadialGradient(32,32,0,32,32,32);gg.addColorStop(0,'rgba(255,255,255,0.65)');gg.addColorStop(0.35,'rgba(255,255,255,0.30)');gg.addColorStop(1,'rgba(255,255,255,0)');tx.fillStyle=gg;tx.fillRect(0,0,64,64);tx.restore();
   var rearGlow=new THREE.Mesh(new THREE.PlaneGeometry(3.8,8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tc),color:color,transparent:true,opacity:0.36,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rearGlow.rotation.x=-Math.PI/2;rearGlow.position.set(0,0.16,-4.5);tilt.add(rearGlow);
-  if(color===0x16f5e5){
-    tilt.scale.setScalar(1.20);
+  {
+    tilt.scale.setScalar(1.20); if(color!==0x16f5e5)rearGlow.visible=false;
     body.visible=false;
     // Remove original oval-body trim, retain rear glow.
     tilt.children.forEach(function(m){if(m.material===neon)m.visible=false;});
@@ -369,31 +369,8 @@ function carMesh(color){
       
     });
     var exhaust=p(new THREE.CylinderGeometry(.46,.54,.8,20),black,0,.92,-2.05);exhaust.rotation.x=Math.PI/2;
-    p(new THREE.TorusGeometry(.36,.085,12,32),neon,0,.92,-2.47);
+    if(color===0x16f5e5){p(new THREE.TorusGeometry(.36,.085,12,32),neon,0,.92,-2.47);}else{var red=new THREE.MeshBasicMaterial({color:0xff2020});var pts=[[0,.43],[-.43,-.29],[.43,-.29]];for(var i=0;i<3;i++){var a=pts[i],b=pts[(i+1)%3],dx=b[0]-a[0],dy=b[1]-a[1];var bar=p(new THREE.BoxGeometry(Math.hypot(dx,dy),.09,.08),red,(a[0]+b[0])/2,.92+(a[1]+b[1])/2,-2.51);bar.rotation.z=Math.atan2(dy,dx);}}
     p(new THREE.CircleGeometry(.29,20),black,0,.92,-2.48).rotation.y=Math.PI;
-  }else{
-  tilt.children.forEach(function(m){if(m.material===neon||m===rearGlow)m.visible=false;});
-  var shell=new THREE.MeshPhongMaterial({color:0x30343a,shininess:100}), dark=new THREE.MeshPhongMaterial({color:0x22262d,shininess:70}), metal=new THREE.MeshPhongMaterial({color:0x8195a3,shininess:120});
-  function part(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);tilt.add(m);return m;}
-  body.scale.set(1.05,0.42,1.8);body.position.y=0.76;
-  var seat=part(new THREE.SphereGeometry(1,16,12),dark,0,1.15,-0.25);seat.scale.set(.65,.65,.6);
-  var torso=part(new THREE.SphereGeometry(1,16,12),shell,0,1.65,-0.12);torso.scale.set(.63,.65,.43);
-  var helmet=part(new THREE.SphereGeometry(.65,20,16),shell,0,2.38,-0.12);
-  var visor=part(new THREE.SphereGeometry(.61,16,10),dark,0,2.38,.13);visor.scale.set(1,.45,.75);
-  var wm=new THREE.MeshLambertMaterial({color:0x20252b});
-  [-1,1].forEach(function(side){
-    var pod=part(new THREE.SphereGeometry(1,14,10),shell,side*1.03,.92,.1);pod.scale.set(.43,.45,1.25);
-    [1.25,-1.25].forEach(function(z){var rear=z<0,rad=rear?.86:.64,wide=rear?.85:.52,x=side*(rear?1.38:1.28);var w=part(new THREE.CylinderGeometry(rad,rad,wide,18),wm,x,rad,z);w.rotation.z=Math.PI/2;var hb=part(new THREE.CylinderGeometry(.31,.31,wide+.04,12),shell,x,rad,z);hb.rotation.z=Math.PI/2;});
-    var pipe=part(new THREE.CylinderGeometry(.32,.32,.85,16),metal,side*.82,1.4,-1.42);pipe.rotation.x=Math.PI/2;
-    var rim=part(new THREE.TorusGeometry(.27,.055,8,16),shell,side*.82,1.4,-1.86);
-    part(new THREE.CircleGeometry(.23,16),dark,side*.82,1.4,-1.87).rotation.y=Math.PI;
-    var shock=part(new THREE.CylinderGeometry(.12,.12,.8,10),metal,side*.63,.85,-1.65);shock.rotation.z=side*.28;
-    for(var q=0;q<5;q++){var coil=part(new THREE.TorusGeometry(.15,.035,6,10),shell,side*.63,.57+q*.12,-1.65);coil.rotation.x=Math.PI/2;}
-  });
-  part(new THREE.BoxGeometry(1.15,.22,.35),shell,0,.62,-1.94);
-  [-1,1].forEach(function(side){part(new THREE.BoxGeometry(.055,.055,2.1),shell,side*1.03,1.35,.1);part(new THREE.BoxGeometry(.055,.65,.055),shell,side*.48,1.65,-.48);});
-  var tri=new THREE.Shape();tri.moveTo(0,.39);tri.lineTo(-.45,-.29);tri.lineTo(.45,-.29);tri.closePath();var hole=new THREE.Path();hole.moveTo(0,.23);hole.lineTo(.29,-.19);hole.lineTo(-.29,-.19);hole.closePath();tri.holes.push(hole);var emblem=part(new THREE.ShapeGeometry(tri),new THREE.MeshBasicMaterial({color:0xffd323,side:THREE.DoubleSide}),0,1.68,-0.72);
-
   }
   var glow=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshBasicMaterial({color:0x66ccff})); glow.position.set(0,0.5,-2.3); glow.visible=false; tilt.add(glow);
   var flame=new THREE.Mesh(new THREE.ConeGeometry(0.55,2.4,10),new THREE.MeshBasicMaterial({color:0xffa53a})); flame.rotation.x=-Math.PI/2; flame.position.set(0,0.95,-3.3); flame.visible=false; tilt.add(flame);
@@ -679,7 +656,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v113 – GREY RIVALS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v114 – RED TRIANGLE RACERS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
