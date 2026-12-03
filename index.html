@@ -63,6 +63,7 @@
 }
 #garage{position:fixed;inset:0;z-index:9998;background:#080f19;display:none;touch-action:none;} #garage canvas{width:100%;height:100%;display:block;touch-action:none;} #garageTop{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;} #garageTop button,#garageBottom button{pointer-events:auto;} #garageBottom{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;} body.garageOpen #overlay{display:none;} body.garageOpen #garage{display:block;}
 #garage canvas{width:calc(100% - 260px);height:100%;} #garageTop,#garageBottom{right:260px;} #garageTop{left:10px;font-size:12px;} #garagePanel{position:absolute;right:0;top:0;bottom:0;width:260px;box-sizing:border-box;padding:10px;background:#101b2a;overflow-y:auto;touch-action:pan-y;color:#e8ffff;font-size:12px;} #garagePanel label{display:block;margin:7px 0;} #garagePanel input{display:block;width:100%;accent-color:#16f5e5;touch-action:pan-x;} #garagePanel output{float:right;} #garagePanel button{font-size:12px;padding:7px;margin:3px;} @media(max-width:700px){#garagePanel{width:210px;} #garage canvas{width:calc(100% - 210px);} #garageTop,#garageBottom{right:210px;}}
+body.garageOpen,body.garageOpen #garage{touch-action:auto;} #garagePanel,#garagePanel *{touch-action:pan-y;} #garagePanel{overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2;} #garagePanel input[type=range]{touch-action:none;} #garagePanel button{touch-action:manipulation;} #garage canvas{touch-action:none;}
 </style>
 </head>
 <body>
@@ -104,11 +105,12 @@
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(type){
   document.addEventListener(type,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false,capture:true});
 });
-function blockMultiTouch(e){ if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
+function blockMultiTouch(e){ if(e.target.closest&&e.target.closest('#garagePanel'))return; if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
 document.addEventListener('touchstart',blockMultiTouch,{passive:false,capture:true});
 document.addEventListener('touchmove',blockMultiTouch,{passive:false,capture:true});
 var lastGameTap=0;
 document.addEventListener('touchend',function(e){
+  if(e.target.closest&&e.target.closest('#garagePanel'))return;
   if(document.getElementById('overlay').style.display!=='none') return;
   var now=Date.now();
   if((e.touches.length>0 || now-lastGameTap<350) && e.cancelable) e.preventDefault();
@@ -780,7 +782,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v168 – DRIVER POSITION'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v169 – SCROLLABLE GARAGE'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
