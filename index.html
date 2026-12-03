@@ -366,10 +366,10 @@ function carMesh(color){
       var strut=p(new THREE.BoxGeometry(.12,.55,.18),gold,side*.95,1.76,-1.55);strut.rotation.x=.35;
       function wheel(x,y,z,rad,width){var w=p(new THREE.CylinderGeometry(rad,rad,width,20),tire,x,y,z);w.rotation.z=Math.PI/2;var hub=p(new THREE.CylinderGeometry(rad*.48,rad*.48,width+.035,14),steel,x,y,z);hub.rotation.z=Math.PI/2;for(var k=0;k<12;k++){var ang=k*Math.PI/6;var lug=p(new THREE.BoxGeometry(width*.92,.075,.22),black,x,y+Math.cos(ang)*rad,z+Math.sin(ang)*rad);lug.rotation.x=ang;}}
       wheel(side*1.43,.67,1.55,.67,.62);wheel(side*1.15,.91,-1.45,.91,.58);wheel(side*1.79,.91,-1.45,.91,.62);
-      p(new THREE.BoxGeometry(.82,.09,.08),neon,side*1.05,1.66,-2.16);
+      
     });
     var exhaust=p(new THREE.CylinderGeometry(.46,.54,.8,20),black,0,.92,-2.05);exhaust.rotation.x=Math.PI/2;
-    p(new THREE.TorusGeometry(.36,.085,10,20),steel,0,.92,-2.47);
+    p(new THREE.TorusGeometry(.36,.085,12,32),neon,0,.92,-2.47);
     p(new THREE.CircleGeometry(.29,20),black,0,.92,-2.48).rotation.y=Math.PI;
   }else{
   var shell=new THREE.MeshPhongMaterial({color:0x101217,shininess:100}), dark=new THREE.MeshPhongMaterial({color:0x090d14,shininess:70}), metal=new THREE.MeshPhongMaterial({color:0x8195a3,shininess:120});
@@ -678,7 +678,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v110 – HEAVY RACER'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v111 – NEON JET RING'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
