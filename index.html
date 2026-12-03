@@ -37,13 +37,13 @@
   #goOnline { background:#2a9d8f; } #goOnline:disabled { opacity:.4; } #net { font-size:13px; margin:12px 0 6px; }
   .opt { width:100%; border:0; border-radius:12px; padding:11px; margin-bottom:8px; font-size:15px; font-weight:900; background:#153149; color:#fff; }
   #startNumber { position:absolute; left:50%; top:43%; transform:translate(-50%,-50%); font-family:'Orbitron', 'Courier New', monospace; font-weight:900; font-size:clamp(72px,18vh,160px); line-height:1; font-style:normal; letter-spacing:0.06em; color:#bafffa; -webkit-text-stroke:1px #16f5e5; text-shadow:0 0 8px #16f5e5,0 0 24px #16f5e599,0 0 48px #16f5e544; }
-  .startlights { position:absolute; right:16%; top:15%; display:flex; gap:5px; padding:7px; border-radius:12px; background:#202329; border:3px solid #565b62; box-shadow:0 6px 20px #0006; }
+  .startlights { position:static; flex-shrink:0; display:flex; gap:5px; padding:7px; border-radius:12px; background:#202329; border:3px solid #565b62; box-shadow:0 6px 20px #0006; }
   .startlights span { width:clamp(16px,3.2vw,40px); aspect-ratio:1; border-radius:50%; background:#41454a; border:3px solid #111; }
   #count[data-light='red'] span:nth-child(1){background:#ff3030;box-shadow:0 0 20px #ff3030;}
   #count[data-light='yellow'] span:nth-child(2){background:#ffd52a;box-shadow:0 0 20px #ffd52a;}
   #count[data-light='green'] span:nth-child(3){background:#36f46a;box-shadow:0 0 20px #36f46a;}
-  @media (orientation:portrait){ .startlights { right:8%; top:16%; } .startlights span { width:clamp(18px,5vw,32px); } #startNumber { font-size:clamp(72px,22vw,140px); } }
-  #count { z-index:8; position:fixed; inset:0; display:none; align-items:center; justify-content:center; font-size:110px; font-weight:900; color:#080f1c; text-shadow:0 4px 0 #b9f4ff; pointer-events:none; }
+  @media (orientation:portrait){ .startlights span { width:clamp(18px,5vw,32px); } #startNumber { font-size:clamp(72px,22vw,140px); } }
+  #count { z-index:8; position:fixed; inset:0; display:none; flex-direction:column; gap:8px; align-items:center; justify-content:center; font-size:110px; font-weight:900; color:#080f1c; text-shadow:0 4px 0 #b9f4ff; pointer-events:none; }
   #rotateGate { display:none; position:fixed; inset:0; z-index:10000; background:#080f1c; color:#b9f4ff; align-items:center; justify-content:center; flex-direction:column; gap:20px; text-align:center; padding:24px; font-size:22px; font-weight:800; }
   @media (orientation:portrait) { #rotateGate { display:flex; } #overlay { visibility:hidden; } #card {padding:14px;max-height:calc(100dvh - 16px);} #card h1{font-size:23px;} #card p{margin:5px 0;} #go,#goOnline,#share{padding:10px;margin-bottom:5px;} #tunePanel[open]{max-height:30dvh;overflow:auto;} }
   @media (orientation:landscape) and (max-height:450px) { #card { padding:12px 18px; } #card h1 { font-size:22px; } #card p { margin:5px 0; } #go,#goOnline,#share,#ctl { padding:8px; margin-bottom:5px; } }
@@ -92,7 +92,7 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 <div id="item" class="btn" aria-label="Vapen"></div><div id="item2" class="btn" aria-label="Andra vapnet"></div>
 <div id="drift" class="btn">DRIFT</div>
 <div id="lapNotice" aria-live="polite"></div><div id="finishNotice" aria-live="polite"></div>
-<div id="count"><div id="startNumber">3</div><div class="startlights"><span></span><span></span><span></span></div></div>
+<div id="count"><div class="startlights"><span></span><span></span><span></span></div><div id="startNumber">3</div></div>
 <div id="overlay"><div id="card">
   <h1>TORNSTÄDERNA <small id="ver2" style="font-size:13px;opacity:.7"></small></h1>
   <p id="msg">Välj bana · tre varv · tjugo bottar</p>
@@ -970,7 +970,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v292 – SEVEN SECOND INTRO'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v293 – CENTERED START LIGHTS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -992,7 +992,7 @@ function drawMap(){
 }
 function exportSettings(){return {garageDesign167:JSON.stringify(designs),steeringTune:JSON.stringify(tune),cameraTune194:JSON.stringify(cameraTune),speedTune214:String(speedPercent)};}
 function copySettingsText(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){msg.textContent='Kopierat!';},function(){window.prompt('Kopiera:',value);});}else window.prompt('Kopiera:',value);}
-document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','292');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
+document.getElementById('shareDesign').onclick=function(){var url=new URL(location.href);url.searchParams.set('v','293');url.hash=new URLSearchParams({design:JSON.stringify(exportSettings())}).toString();copySettingsText(url.href);};
 document.getElementById('publishValues').onclick=function(){copySettingsText(JSON.stringify(exportSettings()));};
 requestAnimationFrame(frame);
 })();
