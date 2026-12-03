@@ -269,25 +269,27 @@ function botInput(c, world){
   } }
   return { steer:clamp(-diff*2.45,-1,1), brake:false, drift:false, fire:fire,holdMine:c.item==='MINA' };
 }
+function carCollisionBox(c){
+ var d=designs[c.teamColor===0xffd323?2:c.teamColor===0xff2020?1:0]||defaultDesign();
+ var width=Math.max(1.45*d.width/100,Math.abs(1.488+d.frontX/100)+.372*d.frontWidth/100+.08,Math.abs(1.5624+d.rearX/100)+.4836*d.rearWidth/100+.08);
+ var front=Math.max(2.4*d.length/100+d.bodyZ/100,2+d.frontZ/100+.632*d.frontSize/100+.08);
+ var rear=Math.min(-2.4*d.length/100+d.bodyZ/100,-1.9+d.rearZ/100-.79*d.rearSize/100-.08,-3.289*d.length/100+(d.symbolZ+d.bodyZ)/100-.1);
+ var h=c.h-(c.drift||0)*.42,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx,mid=(front+rear)/2;
+ return {x:c.x+fx*mid,z:c.z+fz*mid,fx:fx,fz:fz,rx:rx,rz:rz,w:width,l:(front-rear)/2};
+}
+function resolveCarContact(a,b,remote,slow){
+ if(Math.abs(a.y-b.y)>2.5||Math.abs(a.x-b.x)>16||Math.abs(a.z-b.z)>16)return;
+ var A=carCollisionBox(a),B=carCollisionBox(b),dx=B.x-A.x,dz=B.z-A.z,axes=[[A.fx,A.fz],[A.rx,A.rz],[B.fx,B.fz],[B.rx,B.rz]],min=Infinity,nx=0,nz=0;
+ for(var k=0;k<4;k++){var x=axes[k][0],z=axes[k][1],dist=dx*x+dz*z,ra=A.w*Math.abs(A.rx*x+A.rz*z)+A.l*Math.abs(A.fx*x+A.fz*z),rb=B.w*Math.abs(B.rx*x+B.rz*z)+B.l*Math.abs(B.fx*x+B.fz*z),over=ra+rb-Math.abs(dist);if(over<=0)return;if(over<min){min=over;nx=dist<0?-x:x;nz=dist<0?-z:z;}}
+ var push=(min+.015)*(remote?1:.5);a.x-=nx*push;a.z-=nz*push;if(!remote){b.x+=nx*push;b.z+=nz*push;}
+ if(slow){var closing=(Math.sin(a.h)*a.v-Math.sin(b.h)*b.v)*nx+(Math.cos(a.h)*a.v-Math.cos(b.h)*b.v)*nz;if(closing>0){var loss=Math.min(.045,closing*.0015);a.v*=1-loss;if(!remote)b.v*=1-loss;}}
+}
 function stepWorld(world, pinp, dt){
   var cs=world.cars, i, j;
   // Mild symmetric catch-up based on the next racer ahead, not the leader.
   for(i=0;i<cs.length;i++){var c=cs[i],gap=Infinity;for(j=0;j<cs.length;j++){var d=cs[j].prog-c.prog;if(d>0&&d<gap)gap=d;}var target=Number.isFinite(gap)?0.065*clamp((gap-8)/32,0,1):0;c.catchup=(c.catchup||0)+(target-(c.catchup||0))*(1-Math.exp(-1.5*dt));}
   for (i=0;i<cs.length;i++) stepCar(cs[i], cs[i].isBot?botInput(cs[i],world):pinp, dt, world);
-  for (i=0;i<cs.length;i++) for (j=i+1;j<cs.length;j++){
-    var a=cs[i], b=cs[j], dx=b.x-a.x, dz=b.z-a.z, d=Math.sqrt(dx*dx+dz*dz);
-    if (d<5.4 && d>0.001){
-      dx/=d; dz/=d;
-      var push=Math.min(.38,(5.4-d)*.5);
-      a.x-=dx*push; a.z-=dz*push; b.x+=dx*push; b.z+=dz*push;
-      var closing=(Math.sin(a.h)*a.v-Math.sin(b.h)*b.v)*dx+(Math.cos(a.h)*a.v-Math.cos(b.h)*b.v)*dz;
-      if(closing>0){
-        var bump=Math.min(.35,closing*dt*.30);
-        a.x-=dx*bump; a.z-=dz*bump; b.x+=dx*bump; b.z+=dz*bump;
-        a.v*=Math.exp(-.45*dt); b.v*=Math.exp(-.45*dt);
-      }
-    }
-  }
+  for(var pass=0;pass<3;pass++)for(i=0;i<cs.length;i++)for(j=i+1;j<cs.length;j++)resolveCarContact(cs[i],cs[j],false,pass===0);
   // Held mines also hit racers who drive into them.
   for(i=0;i<cs.length;i++){var owner=cs[i];if(!owner.mineHeld||owner.item!=='MINA')continue;var hx=owner.x-Math.sin(owner.h)*4.5,hz=owner.z-Math.cos(owner.h)*4.5;
     for(j=0;j<cs.length;j++){var victim=cs[j];if(victim===owner)continue;var dx=victim.x-hx,dz=victim.z-hz;if(dx*dx+dz*dz<9&&Math.abs(victim.y-owner.y)<2.5){victim.spin=1.1;owner.item=null;owner.mineHeld=false;owner.mineFlash=.32;break;}}
@@ -814,7 +816,7 @@ function frame(t){
     while (acc>=1/60){ stepWorld(world, state==='race'?inp:NONE, 1/60); inp.fire=null; inp.mine=false; acc-=1/60; }
     if (online){
       var me=world.player, k0;
-      for (k0 in remotes){ var g=remotes[k0]; if(!inRace(g)) continue; var gx=me.x-g.x, gz=me.z-g.z, gd=Math.sqrt(gx*gx+gz*gz); if(gd<3.4&&gd>0.001){ me.x+=gx/gd*(3.4-gd); me.z+=gz/gd*(3.4-gd); me.v*=0.985; } }
+      for(k0 in remotes){var g=remotes[k0];if(inRace(g))resolveCarContact(me,g,true,true);}
       if (world.fired){ var f=world.fired; world.fired=null; lastShot=[++shotSeq,r2(f.s),r2(f.lat),r2(f.vs),r2(f.vl)]; }
       if (world.mined){ var mm=world.mined; world.mined=null; mm.id=(myPeer||'me')+'-'+(++shotSeq); lastMine=[shotSeq,r2(mm.s),r2(mm.lat)]; }
       if (world.minehit){ lastKill=world.minehit; world.minehit=null; }
@@ -898,7 +900,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v235 – GARAGE FIX'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v236 – CAR COLLISIONS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
