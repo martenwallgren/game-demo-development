@@ -25,7 +25,7 @@
   #drift.on { transform:scale(.94); }
   #item { right:39px; bottom:150px; width:78px; height:78px; font-size:12px; background:rgba(5,16,30,.88); border:3px solid #b9f4ff; opacity:.45; }
   @media (orientation:portrait) { #item { right:22px; bottom:116px; } }
-  #item.has { opacity:1; background:#087dba; }
+  #item.has { opacity:1; background:rgba(5,16,30,.88); border-radius:50%; } #item:not(.has){visibility:hidden;pointer-events:none;} #item svg{width:48px;height:48px;pointer-events:none;}
   #overlay { z-index:9999; isolation:isolate; box-sizing:border-box; overflow:auto; position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#040a16; padding:8px; }
   #card { position:relative; flex-shrink:0; max-height:calc(100vh - 16px); touch-action:pan-y; overscroll-behavior:contain; overflow-y:auto; box-sizing:border-box; max-width:440px; width:100%; background:#080f1c; color:#b9f4ff; border-radius:18px; padding:22px 22px 18px; }
   #card h1 { margin:0 0 4px; font-size:28px; letter-spacing:.04em; }
@@ -87,7 +87,7 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 <div id="ver"></div>
 <div id="leftZone"></div>
 <div id="joyBase"></div><div id="joyKnob"></div>
-<div id="weaponIcon" aria-label="Vapen"></div><div id="item" class="btn">PRYL</div>
+<div id="item" class="btn" aria-label="Vapen"></div>
 <div id="drift" class="btn">DRIFT</div>
 <div id="lapNotice" aria-live="polite"></div>
 <div id="count"><div id="startNumber">3</div><div class="startlights"><span></span><span></span><span></span></div></div>
@@ -644,8 +644,8 @@ function dend(e){ if(e.pointerId!==did) return; did=null; driftOff(); }
 db.addEventListener('pointerup',dend); db.addEventListener('pointercancel',dend); db.addEventListener('lostpointercapture',dend);
 var ib=document.getElementById('item'), ix0=0, iy0=0, iid=null;
 var aimTarget=0;
-ib.addEventListener('pointerdown',function(e){ iid=e.pointerId; ix0=e.clientX; iy0=e.clientY; aimAng=0; aimTarget=0; try{ib.setPointerCapture(iid);}catch(_){} e.preventDefault(); });
-ib.addEventListener('pointermove',function(e){ if(e.pointerId!==iid) return; var dx=e.clientX-ix0, dy=e.clientY-iy0; if(dx*dx+dy*dy>144)aimTarget=Math.atan2(dx,-dy); });
+ib.addEventListener('pointerdown',function(e){ iid=e.pointerId; ix0=e.clientX; iy0=e.clientY; aimAng=world.player.item==='MINA'?null:0; aimTarget=0; try{ib.setPointerCapture(iid);}catch(_){} e.preventDefault(); });
+ib.addEventListener('pointermove',function(e){ if(e.pointerId!==iid||world.player.item==='MINA') return; var dx=e.clientX-ix0, dy=e.clientY-iy0; if(dx*dx+dy*dy>144)aimTarget=Math.atan2(dx,-dy); });
 ib.addEventListener('pointerup',function(e){ if(e.pointerId!==iid) return; iid=null; inp.fire=aimAng||0; inp.mine=false; aimAng=null; });
 ib.addEventListener('pointercancel',function(){ iid=null; aimAng=null; });
 window.addEventListener('keydown',function(e){ keys[e.code]=true; if(e.code==='KeyE'||e.code==='Enter') inp.fire=0; if(e.code==='Space'||e.code.indexOf('Arrow')===0) e.preventDefault(); });
@@ -877,15 +877,15 @@ function frame(t){
   elLap.textContent=clamp(pl.lap+1,1,LAPS)+'/'+LAPS;
   if(pl.lap===LAPS-1 && pl.lap>lastAnnouncedLap){lastAnnouncedLap=pl.lap;lapNotice.textContent='Sista varvet!';lapNotice.classList.remove('show');void lapNotice.offsetWidth;lapNotice.classList.add('show');}
   db.style.setProperty('--c', clamp(pl.charge/2.4,0,1)*100+'%');
-  ib.textContent=pl.item||'PRYL'; ib.classList.toggle('has',!!pl.item);
- var wi=document.getElementById('weaponIcon');if(wi.dataset.item!==(pl.item||'')){wi.dataset.item=pl.item||'';wi.classList.toggle('loaded',!!pl.item);wi.innerHTML=pl.item==='MINA'?'<svg viewBox="0 0 48 48" fill="white"><path d="M5 27C5 37 43 37 43 27V33C43 44 5 44 5 33Z"/><path fill-rule="evenodd" d="M5 24C5 13 43 13 43 24S5 35 5 24ZM10 24C10 31 38 31 38 24S10 17 10 24Z"/><ellipse cx="24" cy="24" rx="11" ry="4"/><path d="M18 18Q24 14 30 18V23Q24 27 18 23Z"/><path d="M3 16L10 15L6 5L17 13L19 8L19 16L10 10L13 18Z M45 16L38 15L42 5L31 13L29 8L29 16L38 10L35 18Z"/></svg>':pl.item?'<svg viewBox="0 0 48 48" fill="white"><path d="M20 17Q20 6 24 2Q28 6 28 17Z"/><rect x="19" y="18" width="10" height="5" rx=".7"/><path d="M19 24H29L32 29V41H16V29Z"/><rect x="18" y="42" width="12" height="2"/><rect x="16" y="45" width="16" height="2"/></svg>':'';}
+  ib.classList.toggle('has',!!pl.item);
+ var wi=ib;if(wi.dataset.item!==(pl.item||'')){wi.dataset.item=pl.item||'';wi.classList.toggle('loaded',!!pl.item);wi.innerHTML=pl.item==='MINA'?'<svg viewBox="0 0 48 48" fill="white"><path d="M5 27C5 37 43 37 43 27V33C43 44 5 44 5 33Z"/><path fill-rule="evenodd" d="M5 24C5 13 43 13 43 24S5 35 5 24ZM10 24C10 31 38 31 38 24S10 17 10 24Z"/><ellipse cx="24" cy="24" rx="11" ry="4"/><path d="M18 18Q24 14 30 18V23Q24 27 18 23Z"/><path d="M3 16L10 15L6 5L17 13L19 8L19 16L10 10L13 18Z M45 16L38 15L42 5L31 13L29 8L29 16L38 10L35 18Z"/></svg>':pl.item?'<svg viewBox="0 0 48 48" fill="white"><path d="M20 17Q20 6 24 2Q28 6 28 17Z"/><rect x="19" y="18" width="10" height="5" rx=".7"/><path d="M19 24H29L32 29V41H16V29Z"/><rect x="18" y="42" width="12" height="2"/><rect x="16" y="45" width="16" height="2"/></svg>':'';}
   drawMap();
   updateDriftFX(dt); renderer.render(scene,cam);drawSpeedLines(pl,t);
   drawMirror(pl);
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v226 – SOLID MINE ICON'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v227 – WEAPON ICON BUTTON'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
