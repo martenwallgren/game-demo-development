@@ -325,7 +325,7 @@ var sun = new THREE.DirectionalLight(0x9bcaff,0.9); sun.position.set(0.6,1,0.3);
 var gcv=document.createElement('canvas'); gcv.width=gcv.height=64; var gcx=gcv.getContext('2d'); gcx.fillStyle='#060c16'; gcx.fillRect(0,0,64,64); gcx.fillStyle='#16354a'; gcx.fillRect(0,0,64,3); gcx.fillRect(0,0,3,64);
 var gtex=new THREE.CanvasTexture(gcv); gtex.wrapS=gtex.wrapT=THREE.RepeatWrapping; gtex.repeat.set(250,250);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000), new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.2; scene.add(ground);
+ground.rotation.x=-Math.PI/2; ground.position.y=-90; scene.add(ground);
 
 // Start/finish portal and road checkerboard at lap boundary (index zero).
 (function finishGate(){
@@ -393,7 +393,7 @@ var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
 (function towers(){
  var s0=seed;seed=4242;
  var dark=new THREE.MeshPhongMaterial({color:0x151d29,shininess:85,flatShading:true}), inset=new THREE.MeshPhongMaterial({color:0x080e17,shininess:110}), box=new THREE.BoxGeometry(1,1,1), made=0,tries=0,placed=[], strips=[];
- [dark,inset].forEach(function(mat){mat.onBeforeCompile=function(shader){shader.vertexShader='varying float uplightY;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nuplightY=(modelMatrix*vec4(transformed,1.0)).y;');shader.fragmentShader='varying float uplightY;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','float uplight=0.85*exp(-max(0.0,uplightY)/38.0); gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0),uplight);\n#include <fog_fragment>');};});
+ [dark,inset].forEach(function(mat){mat.onBeforeCompile=function(shader){shader.vertexShader='varying float uplightY;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nuplightY=(modelMatrix*vec4(transformed,1.0)).y;');shader.fragmentShader='varying float uplightY;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','float uplight=0.85*exp(-max(0.0,uplightY+90.0)/55.0); gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.0),uplight);\n#include <fog_fragment>');};});
  function block(g,geo,mat,x,y,z,w,h,d){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m);return m;}
  while(made<135&&tries++<18000){
  var x=rnd()*1000-500,z=rnd()*1000-550,w=14+rnd()*17,d=14+rnd()*17,near=Infinity;
@@ -401,7 +401,7 @@ var towerNeon=new THREE.MeshBasicMaterial({color:0xff2020});
  if(near<HW+Math.hypot(w,d)/2+12||near>125)continue;
  if(placed.some(function(p){return Math.hypot(x-p.x,z-p.z)<(Math.max(w,d)+p.w)*.65;}))continue;
  placed.push({x:x,z:z,w:Math.max(w,d)});made++;
- var h=115+rnd()*250, g=new THREE.Group(), kind=made%4;g.position.set(x,0,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
+ var h=205+rnd()*250, g=new THREE.Group(), kind=made%4;g.position.set(x,-90,z);g.rotation.y=rnd()*Math.PI;scene.add(g);
  var geo=kind===1?new THREE.CylinderGeometry(.36,.5,1,6):kind===2?new THREE.CylinderGeometry(.5,.5,1,8):box;
  block(g,geo,dark,0,h*.5,0,w,h,d);
  if(kind===0||kind===3){block(g,box,inset,0,h*.83,0,w*.78,h*.34,d*.78);block(g,box,dark,0,h*1.04,0,w*.48,h*.12,d*.48);}
@@ -858,7 +858,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v204 – WHITE CITY UPLIGHT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v205 – DEEP CITY FLOOR'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
