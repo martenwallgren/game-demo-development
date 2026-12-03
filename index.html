@@ -413,9 +413,10 @@ function carMesh(color){
     var suit=new THREE.MeshPhongMaterial({color:0x252b34,flatShading:true}), helmet=new THREE.MeshPhongMaterial({color:0x343b45,shininess:85}), visor=new THREE.MeshPhongMaterial({color:0x080f19,shininess:150});
     function driverPart(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);tilt.add(m);return m;}
     driverPart(new THREE.SphereGeometry(1,12,8),suit,0,.91,-.20).scale.set(.34,.38,.25);
-    driverPart(new THREE.SphereGeometry(.29,16,12),helmet,0,1.30,-.20);
-    driverPart(new THREE.SphereGeometry(1,16,8),visor,0,1.32,-.005).scale.set(.255,.125,.12);
-    var helmetStripe=driverPart(new THREE.TorusGeometry(.285,.018,6,24),neon,0,1.30,-.20);helmetStripe.rotation.x=Math.PI/2;
+    var head=new THREE.Group();head.position.set(0,1.59,-.20);head.scale.setScalar(2);tilt.add(head);
+    var helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),helmet);head.add(helmetMesh);
+    var visorMesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),visor);visorMesh.position.set(0,.02,.195);visorMesh.scale.set(.255,.125,.12);head.add(visorMesh);
+    var helmetStripe=new THREE.Mesh(new THREE.TorusGeometry(.285,.018,6,24),neon);helmetStripe.rotation.x=Math.PI/2;head.add(helmetStripe);
     [-1,1].forEach(function(side){var arm=driverPart(new THREE.CylinderGeometry(.085,.085,.46,8),suit,side*.26,.91,.08);arm.rotation.x=Math.PI*.32;});
     [-1,1].forEach(function(side){
       var f=p(new THREE.BoxGeometry(.83,.36,1.65),armor,side*1.15,.87,1.15);f.rotation.y=side*.28;f.rotation.x=-.13;
@@ -749,7 +750,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v160 – UPRIGHT REAR SYMBOLS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v161 – BIG HELMETS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
