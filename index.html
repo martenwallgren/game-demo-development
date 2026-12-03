@@ -653,7 +653,7 @@ function frame(t){
     var turn=c.lastTurnRate||0, slip=c.drift?-c.drift*(0.48+0.68*clamp((turn*c.drift+0.10)/1.56,0,1)):0;
     if(c.spin>0) u.tilt.rotation.y=c.spin*14; else u.tilt.rotation.y+=wrapA(slip-u.tilt.rotation.y)*(1-Math.exp(-7*dt));
     u.tilt.rotation.z+=(clamp(turn*0.035,-0.07,0.07)-u.tilt.rotation.z)*(1-Math.exp(-7*dt));
-    u.glow.visible=c.drift!==0; if(c.drift) u.glow.material.color.setHex(u.neon.color.getHex()===0x16f5e5?0x16f5e5:0xff2020);
+    u.glow.visible=false; if(c.drift) u.glow.material.color.setHex(u.neon.color.getHex()===0x16f5e5?0x16f5e5:0xff2020);
     u.wheels.forEach(function(w){w.mesh.rotation.x=(w.mesh.rotation.x+c.v*dt/w.radius)%(Math.PI*2);});
     emitDriftFX(m,c,dt); u.flame.visible=c.boost>0; if(c.boost>0){u.flame.material.color.setHex(u.neon.color.getHex()===0x16f5e5?0x16f5e5:0xff2020);u.flame.scale.z=1.3+Math.random()*0.7;}else c.boostColor=null;
   }
@@ -662,7 +662,7 @@ function frame(t){
   for (var rk in remotes){ var R=remotes[rk], ru=R.mesh.userData; R.mesh.visible=inRace(R); if(!R.mesh.visible) continue;
     R.tx+=Math.sin(R.h)*R.v*dt; R.tz+=Math.cos(R.h)*R.v*dt; var kk=Math.min(1,10*dt);
     R.x+=(R.tx-R.x)*kk; R.z+=(R.tz-R.z)*kk; R.y+=(R.ty-R.y)*kk;
-    ru.wheels.forEach(function(w){w.mesh.rotation.x=(w.mesh.rotation.x+R.v*dt/w.radius)%(Math.PI*2);}); R.mesh.position.set(R.x,R.y,R.z); R.mesh.rotation.y=R.h; ru.tilt.rotation.y=R.spin?t/70:-R.drift*0.42; ru.glow.visible=R.drift!==0; ru.flame.visible=!!R.boost; }
+    ru.wheels.forEach(function(w){w.mesh.rotation.x=(w.mesh.rotation.x+R.v*dt/w.radius)%(Math.PI*2);}); R.mesh.position.set(R.x,R.y,R.z); R.mesh.rotation.y=R.h; ru.tilt.rotation.y=R.spin?t/70:-R.drift*0.42; ru.glow.visible=false; ru.flame.visible=!!R.boost; }
   for (i=0;i<world.boxes.length;i++){ var b=world.boxes[i], bm2=boxMeshes[i]; bm2.visible=b.t<=0; bm2.position.set(b.x,b.y+2,b.z); bm2.rotation.y=t/600; bm2.rotation.x=t/900; }
   while (shotMeshes.length<world.shots.length){ var sm=new THREE.Mesh(shotGeo,shotMat); scene.add(sm); shotMeshes.push(sm); }
   for (i=0;i<shotMeshes.length;i++){ var s=world.shots[i]; shotMeshes[i].visible=!!s; if(s) shotMeshes[i].position.set(s.x,s.y,s.z); }
@@ -698,7 +698,7 @@ function frame(t){
   drawMirror(pl);
 }
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v130 – YELLOW PICKUPS'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v131 – CLEAN DRIFT'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
