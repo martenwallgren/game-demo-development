@@ -512,7 +512,7 @@ function carMesh(color){
   var glow=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshBasicMaterial({color:color})); glow.position.set(0,0.5,-2.3); glow.visible=false; tilt.add(glow);
   var flameGeo=new THREE.ConeGeometry(.29,5.5,20,16,true); flameGeo.rotateX(-Math.PI/2); flameGeo.translate(0,0,-2.75);
   var flameMat=new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
-  flameMat.onBeforeCompile=function(shader){shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <begin_vertex>','#include <begin_vertex>\njetDistance=clamp(-position.z/5.5,0.0,1.0);');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <alphatest_fragment>','diffuseColor.a *= pow(1.0-jetDistance,1.6);\n#include <alphatest_fragment>');};
+  flameMat.onBeforeCompile=function(shader){shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <begin_vertex>','#include <begin_vertex>\njetDistance=clamp(-position.z/5.5,0.0,1.0);');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float jetDistance;').replace('#include <alphatest_fragment>','diffuseColor.a *= pow(1.0-jetDistance,3.8);\n#include <alphatest_fragment>');};
   var flame=new THREE.Mesh(flameGeo,flameMat); flame.position.set(0,.95,-3.36); flame.visible=false; tilt.add(flame);
   var sh=new THREE.Mesh(new THREE.CircleGeometry(2.3,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28})); sh.rotation.x=-Math.PI/2; sh.position.y=0.08; g.add(sh);
   g.userData={design:{chassis:chassis,driver:driverGroup,head:head,rear:rearSymbol},wheels:wheels,tilt:tilt,glow:glow,flame:flame,body:body,shadow:sh,neon:neon}; scene.add(g); return g;
@@ -830,10 +830,10 @@ function frame(t){
     var charging=!!c.drift, chargeLevel=clamp((c.charge||0)/2.8,0,1), lightTarget=charging?chargeLevel:0;
     u.driftLight=(u.driftLight||0)+(lightTarget-(u.driftLight||0))*(1-Math.exp(-12*dt));
     var power=u.driftLight, boosting=c.boost>0;
-    u.flame.visible=boosting;
+    if(boosting&&!u.wasBoosting)u.jetAge=0;u.wasBoosting=boosting;u.jetAge=(u.jetAge||0)+dt;var jetFade=boosting?1-THREE.MathUtils.smoothstep(u.jetAge,.35,1.15):0;u.flame.visible=jetFade>.005;
     u.flame.material.color.setHex(c.isBot?u.neon.color.getHex():0x168cff);
-    u.flame.material.opacity=1;
-    u.flame.scale.set(boosting?1.65:.45+1.25*power,boosting?1.65:.45+1.25*power,(boosting?2.5:.12+1.4*power)*(1+.08*Math.sin(t*.025)));
+    u.flame.material.opacity=jetFade;
+    u.flame.scale.set(boosting?1.65:.45+1.25*power,boosting?1.65:.45+1.25*power,(boosting?2.0:.12+1.4*power)*(1+.08*Math.sin(t*.025)));
     if(!boosting)c.boostColor=null;
   }
   for (i=world.cars.length;i<carMeshes.length;i++) carMeshes[i].visible=false;
@@ -881,7 +881,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v221 – DRIFT CLOUD BOOST ZOOM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v222 – SOFT BOOST JET'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
