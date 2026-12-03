@@ -284,11 +284,11 @@ var mineGeo=new THREE.SphereGeometry(1.1,12,10), mineMat=new THREE.MeshPhongMate
 var shotGeo=new THREE.SphereGeometry(0.48,16,12), shotMat=new THREE.MeshBasicMaterial({color:0xfff4ce}), shotMeshes=[];
 var glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;
 var gc=glowCanvas.getContext('2d'), gg=gc.createRadialGradient(64,64,0,64,64,64);
-gg.addColorStop(0,'rgba(255,255,235,1)');gg.addColorStop(.15,'rgba(255,218,120,.95)');gg.addColorStop(.38,'rgba(255,120,30,.5)');gg.addColorStop(1,'rgba(255,50,0,0)');gc.fillStyle=gg;gc.fillRect(0,0,128,128);
+gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.15,'rgba(255,255,255,.95)');gg.addColorStop(.38,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(255,255,255,0)');gc.fillStyle=gg;gc.fillRect(0,0,128,128);
 var meteorTex=new THREE.CanvasTexture(glowCanvas);
 function meteorSprite(opacity){return new THREE.Sprite(new THREE.SpriteMaterial({map:meteorTex,transparent:true,opacity:opacity,depthWrite:false,blending:THREE.AdditiveBlending}));}
-function meteorMesh(){var g=new THREE.Group(),core=new THREE.Mesh(shotGeo,shotMat),halo=meteorSprite(1);halo.scale.set(3.2,3.2,1);g.add(core);g.add(halo);for(var k=0;k<24;k++){var p=meteorSprite(1);g.add(p);}scene.add(g);return g;}
-function drawMeteor(g,s){g.position.set(s.x,s.y,s.z);for(var k=0;k<24;k++){var f=(k+1)/24,delay=f*.16,old={s:s.s-s.vs*delay/SEG,lat:clamp(s.lat-s.vl*delay,-HW,HW)};shotPos(old);var p=g.children[k+2],size=2.2*(1-f)+.15;p.position.set(old.x-s.x,old.y-s.y,old.z-s.z);p.scale.set(size,size,1);p.material.opacity=.72*Math.pow(1-f,1.5);p.visible=delay<=2.6-s.life;}}
+function meteorMesh(){var g=new THREE.Group(),core=new THREE.Mesh(shotGeo,shotMat.clone()),halo=meteorSprite(1);halo.scale.set(3.2,3.2,1);g.add(core);g.add(halo);for(var k=0;k<24;k++){var p=meteorSprite(1);g.add(p);}scene.add(g);return g;}
+function drawMeteor(g,s){g.position.set(s.x,s.y,s.z);var idx=world.cars.indexOf(s.owner),hex=s.owner&&s.owner.key?CREW[hashCol(s.owner.key)]:idx===0&&online&&myPeer?CREW[hashCol(myPeer)]:CREW[Math.max(0,idx)%CREW.length];var tint=new THREE.Color(hex);if(tint.r+tint.g+tint.b<.3)tint.lerp(new THREE.Color(0xffffff),.25);g.children[0].material.color.copy(tint).lerp(new THREE.Color(0xffffff),.65);g.children[1].material.color.copy(tint);for(var k=0;k<24;k++){var f=(k+1)/24,delay=f*.16,old={s:s.s-s.vs*delay/SEG,lat:clamp(s.lat-s.vl*delay,-HW,HW)};shotPos(old);var p=g.children[k+2],size=2.2*(1-f)+.15;p.position.set(old.x-s.x,old.y-s.y,old.z-s.z);p.scale.set(size,size,1);p.material.color.copy(tint);p.material.opacity=.72*Math.pow(1-f,1.5);p.visible=delay<=2.6-s.life;}}
 var aim=new THREE.Group(), aimBar=new THREE.Mesh(new THREE.PlaneGeometry(1.2,16),new THREE.MeshBasicMaterial({color:0xff4fa3,transparent:true,opacity:0.6}));
 aimBar.rotation.x=-Math.PI/2; aimBar.position.set(0,0.3,10); aim.add(aimBar); aim.visible=false; scene.add(aim);
 
@@ -522,7 +522,7 @@ function frame(t){
   renderer.render(scene,cam);
   drawMirror(pl);
 }
-var VERSION='v15'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v16'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
