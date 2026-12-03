@@ -75,7 +75,7 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 </head>
 <body>
 <div id="rotateGate" role="status"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid din iPhone</div><small style="font-size:14px;font-weight:400;opacity:.8">Spelet visas automatiskt i liggande läge</small></div>
-<canvas id="speedLines"></canvas><div id="slipNotice" style="display:none;position:fixed;top:24%;left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;text-align:center;color:#e5ffff;font:bold 15px sans-serif;text-shadow:0 0 9px #16f5e5"><span id="slipText">SLIPSTREAM</span><div style="width:112px;height:4px;background:#233b49;margin:5px auto;border-radius:4px"><div id="slipFill" style="height:100%;width:0;background:#16f5e5;border-radius:4px"></div></div></div><div id="hud">
+<canvas id="speedLines"></canvas><div id="hud">
   <div style="display:flex;gap:8px;align-items:flex-start">
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
   <div class="chip"><small>PLATS</small><span id="pos">21/21</span></div>
@@ -904,12 +904,12 @@ function frame(t){
   ib.classList.toggle('has',!!pl.item);
  var wi=ib;if(wi.dataset.item!==(pl.item||'')){wi.dataset.item=pl.item||'';wi.classList.toggle('loaded',!!pl.item);wi.innerHTML=pl.item==='MINA'?'<svg viewBox="0 0 48 48" fill="white"><path d="M5 27C5 37 43 37 43 27V33C43 44 5 44 5 33Z"/><path fill-rule="evenodd" d="M5 24C5 13 43 13 43 24S5 35 5 24ZM10 24C10 31 38 31 38 24S10 17 10 24Z"/><ellipse cx="24" cy="24" rx="11" ry="4"/><path d="M18 18Q24 14 30 18V23Q24 27 18 23Z"/><path d="M3 16L10 15L6 5L17 13L19 8L19 16L10 10L13 18Z M45 16L38 15L42 5L31 13L29 8L29 16L38 10L35 18Z"/></svg>':pl.item?'<svg viewBox="0 0 48 48" fill="white"><path d="M20 17Q20 6 24 2Q28 6 28 17Z"/><rect x="19" y="18" width="10" height="5" rx=".7"/><path d="M19 24H29L32 29V41H16V29Z"/><rect x="18" y="42" width="12" height="2"/><rect x="16" y="45" width="16" height="2"/></svg>':'';}
   drawMap();
-  updateDriftFX(dt); renderer.render(scene,cam);drawSpeedLines(pl,t);var sn=document.getElementById('slipNotice');sn.style.display=state==='race'&&(pl.slipCharge>.03||pl.slipFlash>0)?'block':'none';document.getElementById('slipText').textContent=pl.slipFlash>0?'SLIPSTREAM BOOST!':'SLIPSTREAM';document.getElementById('slipFill').style.width=(pl.slipFlash>0?100:100*(pl.slipCharge||0))+'%';
+  updateDriftFX(dt); renderer.render(scene,cam);drawSpeedLines(pl,t);
   drawMirror(pl);
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v238 – SLIPSTREAM FX'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v239 – CLEAN SLIPSTREAM'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
