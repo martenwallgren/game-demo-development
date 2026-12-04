@@ -386,21 +386,21 @@ var boostPads=[[65,-9],[108,8],[155,-7],[215,-22],[215,22],[245,-22],[245,22],[2
   for (i=0;i<N;i++){ if(i>=N-30&&i<N-6)continue;var a=i*4, b=((i+1)%N)*4; for (var q=0;q<3;q++) ix.push(a+q,b+q,a+q+1, a+q+1,b+q,b+q+1); }
   var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(ix); g.computeVertexNormals();
   var sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=512;var sc=sandCanvas.getContext('2d'),im=sc.createImageData(512,512);for(var yy=0;yy<512;yy++)for(var xx=0;xx<512;xx++){var u=xx/512*Math.PI*2,vv=yy/512*Math.PI*2,ripple=Math.sin(vv*9+1.6*Math.sin(u*2)+.7*Math.sin(u*5+vv*2)),grain=Math.sin(xx*127.1+yy*311.7)*43758.5453,noise=grain-Math.floor(grain),tone=218+13*ripple+9*Math.sin(u*3+vv*4)+18*(noise-.5),ii=(yy*512+xx)*4;im.data[ii]=tone;im.data[ii+1]=tone*.97;im.data[ii+2]=tone*.92;im.data[ii+3]=255;}sc.putImageData(im,0,0);var sandTex=new THREE.CanvasTexture(sandCanvas);sandTex.wrapS=sandTex.wrapT=THREE.RepeatWrapping;sandTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());var uv=[];for(var j=0;j<v.length;j+=3)uv.push(v[j]/24,v[j+2]/24);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));leaderRoad=g.getAttribute('color');scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:sandTex,vertexColors:true,side:THREE.DoubleSide})));
-  // Weathered, staggered industrial paving markings in the central driving lane.
-  var gv=[],gi=[],gc=[];
-  var tones=[new THREE.Color(0x9b8067),new THREE.Color(0x695b50),new THREE.Color(0xb49b7b)];
-  function markPoint(i,j,f,l,c){var a=P[i],b=P[j],na=NR[i],nb=NR[j];gv.push((a.x+na.x*l)*(1-f)+(b.x+nb.x*l)*f,roadY(i,l)*(1-f)+roadY(j,l)*f+.12,(a.z+na.z*l)*(1-f)+(b.z+nb.z*l)*f);gc.push(c.r,c.g,c.b);}
-  function mark(i,j,f0,f1,l0,l1,l2,l3,c){var base=gv.length/3;markPoint(i,j,f0,l0,c);markPoint(i,j,f0,l1,c);markPoint(i,j,f1,l2,c);markPoint(i,j,f1,l3,c);gi.push(base,base+2,base+1,base+1,base+2,base+3);}
-  function hash(k){var x=Math.sin(k*127.1+31.7)*43758.5453;return x-Math.floor(x);}
-  for(var i=0;i<N;i++){if(i>=N-30&&i<N-6)continue;var j=(i+1)%N,w=Math.min(9,desertWidth(i)-1,desertWidth(j)-1);if(w<2)continue;
-    for(var k=0;k<3;k++){var h=hash(i*7+k*19),c=tones[Math.floor(hash(i*13+k*11)*3)];if(h<.27)continue;var l=-w+(k+.5)*2*w/3+(hash(i*23+k)-.5)*1.5,span=1.1+hash(i*3+k*31)*2.1,f=.12+hash(i*17+k)*.45,skew=(hash(i*11+k*5)-.5)*1.6;
-      mark(i,j,f,Math.min(.96,f+.045+h*.07),Math.max(-w,l-span/2),Math.min(w,l+span/2),Math.max(-w,l-span/2+skew),Math.min(w,l+span/2+skew),c);
-      if(h>.65){var x=Math.max(-w,Math.min(w-.18,l+span/2));mark(i,j,f,Math.min(.98,f+.28),x,x+.18,Math.max(-w,Math.min(w-.18,x+skew)),Math.max(-w,Math.min(w-.18,x+skew))+.18,c);}
-    }
+  // Cracked dry clay: seamless jittered Voronoi texture on the central lane.
+  var clay=document.createElement('canvas');clay.width=clay.height=512;var cx=clay.getContext('2d'),im=cx.createImageData(512,512),cells=7,sites=[];
+  function hash(x,y){var n=Math.sin(x*127.1+y*311.7+17.3)*43758.5453;return n-Math.floor(n);}
+  for(var y=0;y<cells;y++)for(var x=0;x<cells;x++)sites.push([x+.12+.76*hash(x,y),y+.12+.76*hash(y+19,x),hash(x+42,y)]);
+  for(var y=0;y<512;y++)for(var x=0;x<512;x++){var u=x/512*cells,v=y/512*cells,wx=u+.09*Math.sin(v*8)+.035*Math.sin(v*23),wy=v+.08*Math.sin(u*9)+.035*Math.sin(u*21),d1=1e9,d2=1e9,tone=0;
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var ix=Math.floor(wx)+dx,iy=Math.floor(wy)+dy,site=sites[((iy%cells+cells)%cells)*cells+(ix%cells+cells)%cells],sx=site[0]+Math.floor(ix/cells)*cells,sy=site[1]+Math.floor(iy/cells)*cells,d=(wx-sx)*(wx-sx)+(wy-sy)*(wy-sy);if(d<d1){d2=d1;d1=d;tone=site[2];}else if(d<d2)d2=d;}
+    var edge=Math.sqrt(d2)-Math.sqrt(d1),grain=(hash(x,y)-.5)*22,base=190+tone*39+grain,crack=Math.min(1,Math.max(0,(edge-.018)*48)),p=(y*512+x)*4;im.data[p]=35+(base-35)*crack;im.data[p+1]=24+(base*.88-24)*crack;im.data[p+2]=15+(base*.68-15)*crack;im.data[p+3]=255;
+  }cx.putImageData(im,0,0);var clayTex=new THREE.CanvasTexture(clay);clayTex.wrapS=clayTex.wrapT=THREE.RepeatWrapping;clayTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  var gv=[],gi=[],gu=[],dist=0;
+  for(var i=0;i<N;i++){var j=(i+1)%N,step=Math.hypot(P[j].x-P[i].x,P[j].z-P[i].z);if(i>=N-30&&i<N-6){dist+=step;continue;}var base=gv.length/3;
+    [i,j].forEach(function(k){var w=Math.min(9,desertWidth(k)-.5);[-w,w].forEach(function(l){gv.push(P[k].x+NR[k].x*l,roadY(k,l)+.14,P[k].z+NR[k].z*l);gu.push(l/15,(dist+(k===j?step:0))/15);});});gi.push(base,base+2,base+1,base+1,base+2,base+3);dist+=step;
   }
-  var gridGeo=new THREE.BufferGeometry();gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));gridGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gridGeo.setIndex(gi);
-  scene.add(new THREE.Mesh(gridGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.48,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));
-  leaderGrid=gridGeo.getAttribute('color');
+  var gridGeo=new THREE.BufferGeometry();gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gv,3));gridGeo.setAttribute('uv',new THREE.Float32BufferAttribute(gu,2));gridGeo.setIndex(gi);
+  scene.add(new THREE.Mesh(gridGeo,new THREE.MeshBasicMaterial({map:clayTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
+  leaderGrid=gridGeo.getAttribute('uv');
   // roadside posts
   var pg=new THREE.BoxGeometry(0.6,3.4,0.6), dummy=new THREE.Object3D(), cnt=Math.floor(N/6)*2;
   var postsA=new THREE.InstancedMesh(pg,leaderPosts,cnt/2), postsB=new THREE.InstancedMesh(pg,leaderPosts,cnt/2), ca=0, cbn=0;
@@ -1066,7 +1066,7 @@ function frame(t){
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v356 – WEATHERED ROAD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
+var VERSION='v357 – CRACKED DESERT ROAD'; document.getElementById('ver').textContent=VERSION; document.getElementById('ver2').textContent=VERSION;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
