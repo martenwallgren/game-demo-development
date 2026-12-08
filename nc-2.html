@@ -1005,7 +1005,7 @@ var tvCode=new URLSearchParams(location.search).get('tv'),tvHost=/^[a-f0-9]{16}$
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v55', VERSION_NOTE='Black Death 2 – integrerat triangelansikte'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
+var VERSION='v56', VERSION_NOTE='Black Death 2 – symmetrisk geometri'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -1055,7 +1055,7 @@ try{feedbackText.value=localStorage.getItem('nc2_aiFeedbackDraft')||''}catch(e){
 feedbackText.addEventListener('input',function(){try{localStorage.setItem('nc2_aiFeedbackDraft',feedbackText.value)}catch(e){}});
 feedbackToggle.onclick=function(){feedbackPanel.hidden=false;feedbackToggle.hidden=true;feedbackStatus.textContent='';};
 document.getElementById('aiFeedbackClose').onclick=function(){feedbackPanel.hidden=true;feedbackToggle.hidden=false;feedbackText.blur();};
-function feedbackPayload(){return 'Turf Racer · v55 · GitHub martenwallgren/game-demo-development · branch feel-faster\nBana: '+(new URLSearchParams(location.search).get('customTrack')||'NC-2')+'\nLäge: '+(weaponLab?'Vapenlabb / '+labWeapon:state)+'\nÖnskad ändring: '+feedbackText.value.trim()+'\nInställningar: '+JSON.stringify(exportSettings());}
+function feedbackPayload(){return 'Turf Racer · v56 · GitHub martenwallgren/game-demo-development · branch feel-faster\nBana: '+(new URLSearchParams(location.search).get('customTrack')||'NC-2')+'\nLäge: '+(weaponLab?'Vapenlabb / '+labWeapon:state)+'\nÖnskad ändring: '+feedbackText.value.trim()+'\nInställningar: '+JSON.stringify(exportSettings());}
 async function copyFeedback(){if(!feedbackText.value.trim()){feedbackStatus.textContent='Skriv en ändring först.';return false}try{await navigator.clipboard.writeText(feedbackPayload());feedbackStatus.textContent='Kopierat. Klistra in i din befintliga spelchatt.';return true}catch(e){feedbackStatus.textContent='Kopiering misslyckades. Markera texten och kopiera manuellt.';feedbackText.value=feedbackPayload();feedbackText.select();return false}}
 document.getElementById('aiFeedbackCopy').onclick=copyFeedback;
 document.getElementById('aiFeedbackOpen').onclick=function(){if(!feedbackText.value.trim()){feedbackStatus.textContent='Skriv en ändring först.';return}var payload=feedbackPayload();try{localStorage.setItem('nc2_aiFeedbackPending',payload)}catch(e){}var url='https://chatgpt.com/?q='+encodeURIComponent(payload);var link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();feedbackStatus.textContent='Om ChatGPT inte öppnas: använd Kopiera och öppna appen manuellt.';};
@@ -1228,8 +1228,8 @@ var profiles=[
 [[-.20,-.50],[.20,-.50],[.50,.23],[.30,.50],[-.30,.50],[-.50,.23]],
 [[-.38,-.50],[.25,-.48],[.48,-.08],[.38,.40],[-.20,.50],[-.50,.12]],
 [[-.26,-.50],[.32,-.50],[.49,.12],[.30,.50],[-.34,.37],[-.50,.02]]];
-var p=profiles[kind%5],n=p.length,v=[],idx=[];
-for(var k=0;k<3;k++)p.forEach(function(t){var scale=[.85,1,.64][k];v.push(t[0]*w*scale+(k===2?-.07*w:0),t[1]*h*scale+(k===2?.11*h:0),d*[-.5,-.05,.5][k]);});
+var p=x===0?profiles[2]:profiles[kind%5],n=p.length,v=[],idx=[];
+for(var k=0;k<3;k++)p.forEach(function(t){var scale=[.85,1,.64][k];v.push(t[0]*w*scale+(k===2&&x!==0?-.07*w:0),t[1]*h*scale+(k===2?.11*h:0),d*[-.5,-.05,.5][k]);});
 for(var k=0;k<2;k++)for(var j=0;j<n;j++){var A=k*n+j,B=k*n+(j+1)%n;idx.push(A,B,B+n,A,B+n,A+n);}
 for(var j=1;j<n-1;j++)idx.push(0,j+1,j,2*n,2*n+j,2*n+j+1);
 var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(idx);geo=geo.toNonIndexed();geo.computeVertexNormals();var o=mesh(geo,m,x,y,z);o.rotation.set(rx,ry,rz);return o;}
@@ -1243,8 +1243,9 @@ for(var k=0;k<3;k++)outline.forEach(function(t){var x=t[0]*(k===2?.76:1),z=t[1]*
 for(var k=0;k<2;k++)for(var j=0;j<n;j++){var A=k*n+j,B=k*n+(j+1)%n;ix.push(A,A+n,B+n,A,B+n,B);}
 for(var j=1;j<n-1;j++)ix.push(0,j,j+1,2*n,2*n+j+1,2*n+j);
 var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo=geo.toNonIndexed();geo.computeVertexNormals();var o=mesh(geo,armor,q*.49,0,.03);o.rotation.y=q*.13;return o;}
-for(var q of [-1,1]){
-var off=q===1?.035:-.035;
+var sideStart=g.children.length;
+for(var q of [1]){
+var off=0;
 facet(armor,q*.40,2.62,.19, .87,.69,.58,-q*.22,-.08,q*.10,0);
 ell(black,q*.84,2.76,0,.27,.27,.25);
 var shoulder=facet(armor,q*.87,2.96+off,.02,.99,.79,.96,-q*.28,-.22,q*.12,1);
@@ -1287,6 +1288,10 @@ facet(armor,q*.49,.55,.06,.74,.88,.83,q*.09,.10,q*.08,4);
 facet(dark,q*.49,.18,.03,.44,.28,.40,0,0,q*.12,1);
 var foot=boot(q);
 }
+// Mirror the complete right-side assembly, including studs and joint details.
+var rightParts=g.children.slice(sideStart);
+rightParts.forEach(function(o){var mirror=o.clone();mirror.position.x=-o.position.x;mirror.quaternion.set(o.quaternion.x,-o.quaternion.y,-o.quaternion.z,o.quaternion.w);mirror.scale.x=-o.scale.x;g.add(mirror);});
+// Central armor uses a symmetric outline and no lateral ridge offset.
 var red=new THREE.MeshBasicMaterial({color:0xff2020});
 var face=new THREE.Shape();face.moveTo(-.26,.19);face.lineTo(0,-.28);face.lineTo(.26,.19);face.closePath();
 mesh(new THREE.ExtrudeGeometry(face,{depth:.24,bevelEnabled:false}),black,0,2.79,.22);
