@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 <style>
   html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#080f20; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color:#080f1c; }
-  * { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+  * { touch-action:auto; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
   canvas { display:block; position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
   #hud { z-index:5; position:fixed; left:0; right:0; top:0; display:flex; justify-content:space-between; padding:10px 14px; pointer-events:none; font-weight:800; letter-spacing:.02em; }
   .chip { background:rgba(5,16,30,.88); color:#b9f4ff; padding:6px 12px; border-radius:10px; font-size:18px; }
@@ -77,6 +77,14 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 #buildFixPanel{display:none}#card.buildFixOpen{display:block!important;max-width:680px} .bfHeader{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bfHeader strong{font-size:20px;letter-spacing:2px}.bfHeader small{opacity:.65}.bfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bfGrid button{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:62px;margin:0!important;padding:10px!important;background:#142637!important;color:#e8ffff!important;border:1px solid #39677a!important;border-radius:8px}.bfGrid button strong{font-size:16px;color:#16f5e5}.bfGrid button small{font-size:11px;opacity:.8;margin-top:3px}.bfShare{margin-top:10px;font-size:12px;text-align:left}.bfShare summary{cursor:pointer;color:#a6c8d7}.bfShare button{margin-top:5px}#card.buildFixOpen > :not(#buildFixPanel){display:none!important}#card.buildFixOpen > #buildFixPanel{display:block!important}
 </style>
 <style>@media (orientation:landscape) and (max-height:450px){#overlay{padding: max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box}#card:not(.buildFixOpen):not(.castOpen){width:min(100%,760px);max-height:100%;padding:8px 12px;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto;gap:4px 12px;align-content:start}#card h1{font-size:19px}#trackChoices{grid-row:3/6!important;gap:4px!important}#trackChoices a{padding:5px 8px!important;font-size:13px;line-height:1.15}#trackChoices a span{font-size:10px!important}#raceActions{grid-row:3!important;gap:3px!important}#raceActions button{padding:5px!important;font-size:12px!important;min-height:28px}#card:not(.buildFixOpen):not(.castOpen)>#castTVButton{grid-column:2;grid-row:4;margin:0!important;padding:5px!important;font-size:12px}#card:not(.buildFixOpen):not(.castOpen)>#buildFixButton{grid-column:2;grid-row:5;margin:0!important;padding:5px!important;font-size:12px}#card.buildFixOpen{padding:8px 12px;max-height:100%}.bfHeader{margin-bottom:5px}.bfGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.bfGrid button{min-height:43px;padding:5px!important}.bfGrid button strong{font-size:13px}.bfGrid button small{font-size:10px}.bfShare{margin-top:5px}}</style>
+<style id="nativeMenuScroll">
+html,body{touch-action:auto}
+#overlay,#card,#garage,#garagePanel,#settingsScreen,#settingsContent,#charPanel,#charPanel>div:last-child,#castPanel{touch-action:pan-y!important}
+#overlay *,#garagePanel *,#settingsScreen *,#charPanel>div:last-child *,#castPanel *{touch-action:pan-y!important}
+#card,#garagePanel,#settingsScreen,#settingsContent,#charPanel>div:last-child,#castPanel{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;min-height:0}
+input[type=range]{touch-action:pan-y!important}
+canvas,#leftZone,.btn,#steerTestPad,#charView,#charView canvas{touch-action:none!important}
+</style>
 </head>
 <body>
 <div id="rotateGate" role="status"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid din iPhone</div><small style="font-size:14px;font-weight:400;opacity:.8">Spelet visas automatiskt i liggande läge</small></div>
@@ -121,12 +129,12 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(function(type){
   document.addEventListener(type,function(e){ if(e.cancelable) e.preventDefault(); },{passive:false,capture:true});
 });
-function blockMultiTouch(e){ if(e.target.closest&&e.target.closest('#garagePanel,#settingsScreen,#castPanel'))return; if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
+function blockMultiTouch(e){ if(e.target.closest&&e.target.closest('#overlay,#garagePanel,#settingsScreen,#castPanel,#charPanel>div:last-child'))return; if(e.touches.length>1 && e.cancelable) e.preventDefault(); }
 document.addEventListener('touchstart',blockMultiTouch,{passive:false,capture:true});
 document.addEventListener('touchmove',blockMultiTouch,{passive:false,capture:true});
 var lastGameTap=0;
 document.addEventListener('touchend',function(e){
-  if(e.target.closest&&e.target.closest('#garagePanel,#settingsScreen,#castPanel'))return;
+  if(e.target.closest&&e.target.closest('#overlay,#garagePanel,#settingsScreen,#castPanel,#charPanel>div:last-child'))return;
   if(document.getElementById('overlay').style.display!=='none') return;
   var now=Date.now();
   if((e.touches.length>0 || now-lastGameTap<350) && e.cancelable) e.preventDefault();
@@ -1005,7 +1013,7 @@ var tvCode=new URLSearchParams(location.search).get('tv'),tvHost=/^[a-f0-9]{16}$
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v57', VERSION_NOTE='Generera ny – designunderlag till ChatGPT'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
+var VERSION='v58', VERSION_NOTE='Native menu scroll'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
@@ -1055,7 +1063,7 @@ try{feedbackText.value=localStorage.getItem('nc2_aiFeedbackDraft')||''}catch(e){
 feedbackText.addEventListener('input',function(){try{localStorage.setItem('nc2_aiFeedbackDraft',feedbackText.value)}catch(e){}});
 feedbackToggle.onclick=function(){feedbackPanel.hidden=false;feedbackToggle.hidden=true;feedbackStatus.textContent='';};
 document.getElementById('aiFeedbackClose').onclick=function(){feedbackPanel.hidden=true;feedbackToggle.hidden=false;feedbackText.blur();};
-function feedbackPayload(){return 'Turf Racer · v57 · GitHub martenwallgren/game-demo-development · branch feel-faster\nBana: '+(new URLSearchParams(location.search).get('customTrack')||'NC-2')+'\nLäge: '+(weaponLab?'Vapenlabb / '+labWeapon:state)+'\nÖnskad ändring: '+feedbackText.value.trim()+'\nInställningar: '+JSON.stringify(exportSettings());}
+function feedbackPayload(){return 'Turf Racer · v58 · GitHub martenwallgren/game-demo-development · branch feel-faster\nBana: '+(new URLSearchParams(location.search).get('customTrack')||'NC-2')+'\nLäge: '+(weaponLab?'Vapenlabb / '+labWeapon:state)+'\nÖnskad ändring: '+feedbackText.value.trim()+'\nInställningar: '+JSON.stringify(exportSettings());}
 async function copyFeedback(){if(!feedbackText.value.trim()){feedbackStatus.textContent='Skriv en ändring först.';return false}try{await navigator.clipboard.writeText(feedbackPayload());feedbackStatus.textContent='Kopierat. Klistra in i din befintliga spelchatt.';return true}catch(e){feedbackStatus.textContent='Kopiering misslyckades. Markera texten och kopiera manuellt.';feedbackText.value=feedbackPayload();feedbackText.select();return false}}
 document.getElementById('aiFeedbackCopy').onclick=copyFeedback;
 document.getElementById('aiFeedbackOpen').onclick=function(){if(!feedbackText.value.trim()){feedbackStatus.textContent='Skriv en ändring först.';return}var payload=feedbackPayload();try{localStorage.setItem('nc2_aiFeedbackPending',payload)}catch(e){}var url='https://chatgpt.com/?q='+encodeURIComponent(payload);var link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();feedbackStatus.textContent='Om ChatGPT inte öppnas: använd Kopiera och öppna appen manuellt.';};
