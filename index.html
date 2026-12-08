@@ -45,7 +45,7 @@
   @media (orientation:portrait){ .startlights span { width:clamp(18px,5vw,32px); } #startNumber { font-size:clamp(72px,22vw,140px); } }
   #count { z-index:8; position:fixed; inset:0; display:none; flex-direction:column; gap:16px; align-items:center; justify-content:center; padding-bottom:24vh; box-sizing:border-box; font-size:110px; font-weight:900; color:#080f1c; text-shadow:0 4px 0 #b9f4ff; pointer-events:none; }
   #rotateGate { display:none; position:fixed; inset:0; z-index:10000; background:#080f1c; color:#b9f4ff; align-items:center; justify-content:center; flex-direction:column; gap:20px; text-align:center; padding:24px; font-size:22px; font-weight:800; }
-  @media (orientation:portrait) { #rotateGate { display:flex; } #overlay { visibility:hidden; } #card {padding:14px;max-height:calc(100dvh - 16px);} #card h1{font-size:23px;} #card p{margin:5px 0;} #go,#goOnline,#share{padding:10px;margin-bottom:5px;} #tunePanel[open]{max-height:30dvh;overflow:auto;} }
+  @media (orientation:portrait) { #overlay { visibility:visible; } #card {padding:14px;max-height:calc(100dvh - 16px);} #card h1{font-size:23px;} #card p{margin:5px 0;} #go,#goOnline,#share{padding:10px;margin-bottom:5px;} #tunePanel[open]{max-height:30dvh;overflow:auto;} }
   @media (orientation:landscape) and (max-height:450px) { #card { padding:12px 18px; } #card h1 { font-size:22px; } #card p { margin:5px 0; } #go,#goOnline,#share,#ctl { padding:8px; margin-bottom:5px; } }
   #card {border:1px solid #36eaff;box-shadow:0 0 24px #18b9ff44;} .chip,.btn {box-shadow:0 0 12px #18b9ff55;} #ver {color:#b9f4ff;}
 
@@ -76,9 +76,9 @@ body.cameraPreview #settingsScreen{background:transparent;overflow:hidden;paddin
 
 #buildFixPanel{display:none}#card.buildFixOpen{display:block!important;max-width:680px} .bfHeader{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bfHeader strong{font-size:20px;letter-spacing:2px}.bfHeader small{opacity:.65}.bfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bfGrid button{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:62px;margin:0!important;padding:10px!important;background:#142637!important;color:#e8ffff!important;border:1px solid #39677a!important;border-radius:8px}.bfGrid button strong{font-size:16px;color:#16f5e5}.bfGrid button small{font-size:11px;opacity:.8;margin-top:3px}.bfShare{margin-top:10px;font-size:12px;text-align:left}.bfShare summary{cursor:pointer;color:#a6c8d7}.bfShare button{margin-top:5px}#card.buildFixOpen > :not(#buildFixPanel){display:none!important}#card.buildFixOpen > #buildFixPanel{display:block!important}
 </style>
-</head>
+<style>html body #rotateGate{display:none!important;visibility:hidden!important}</style></head>
 <body>
-<div id="rotateGate" role="status"><svg width="86" height="86" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="4"><rect x="14" y="29" width="58" height="34" rx="6"/><path d="M25 19a27 27 0 0 1 43 2m0-12v12H56"/></svg><div>Vrid din iPhone</div><small style="font-size:14px;font-weight:400;opacity:.8">Spelet visas automatiskt i liggande läge</small></div>
+
 <canvas id="speedLines"></canvas><div id="hud">
   <div style="display:flex;gap:8px;align-items:flex-start">
   <div class="chip"><small>VARV</small><span id="lap">1/3</span></div>
@@ -892,7 +892,7 @@ var NONE={steer:0,brake:true,drift:false,fire:null};
 var tvCode=new URLSearchParams(location.search).get('tv'),tvHost=/^[a-f0-9]{16}$/.test(tvCode||''),tvInput=null,tvSeen=0,tvCounters=null,tvFire=0,tvFire2=0;if(tvHost){var tvStyle=document.createElement('style');tvStyle.textContent='#joyBase,#joyKnob,#drift,#item,#item2{visibility:hidden!important}';document.head.appendChild(tvStyle);if(window.mqtt){var tvBase='tornstaderna-tv/'+tvCode+'/',tvClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clean:true,reconnectPeriod:1500});tvClient.on('connect',function(){tvClient.subscribe(tvBase+'input')});tvClient.on('message',function(topic,payload){if(payload.length>500)return;var q;try{q=JSON.parse(payload.toString())}catch(e){return}if(!q||typeof q.steer!=='number'||!isFinite(q.steer))return;tvInput=q;tvSeen=Date.now();if(tvCounters){if(q.start!==tvCounters.start&&state==='menu')startRace(false,0);if(q.pause!==tvCounters.pause){if(state==='paused')resumeRace.click();else document.getElementById('quit').click()}if(q.fire!==tvCounters.fire)tvFire=1;if(q.fire2!==tvCounters.fire2)tvFire2=1}tvCounters=q;});setInterval(function(){if(tvClient.connected)tvClient.publish(tvBase+'status','ready',{qos:0})},500);msg.textContent='TV-läge · starta loppet från mobilen';}else msg.textContent='TV-läge: nätverksbibliotek saknas';}function applyTVInput(){if(!tvHost)return;var q=Date.now()-tvSeen<500?tvInput:null;inp.steer=q?clamp(q.steer,-1,1):0;inp.brake=!q||!!q.brake;inp.drift=!!(q&&q.drift);inp.holdMine=false;if(q&&tvFire2&&world.player.reserve){var tmp=world.player.item;world.player.item=world.player.reserve;world.player.reserve=tmp;inp.fire=0}if(q&&tvFire)inp.fire=0;tvFire=tvFire2=0;}function frame(t){
   requestAnimationFrame(frame);
   var dt=Math.min(0.05,(t-last)/1000||0); last=t;
-  if(state==='menu'||state==='finish')document.body.classList.remove('racing'); if(window.matchMedia('(orientation: portrait)').matches){ acc=0; last=0; return; }
+  if(state==='menu'||state==='finish')document.body.classList.remove('racing'); 
   if(document.body.classList.contains('garageOpen')){drawGarage();return;}
   if(document.body.classList.contains('cameraPreview')){acc=0;drawCameraPreview(dt);return;}
   if(state==='paused'){acc=0;return;}
