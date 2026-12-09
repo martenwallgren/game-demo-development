@@ -374,7 +374,7 @@ function botInput(c, world){
   var fire=null;
   if (c.item){ c.fireT-=1/60; if (c.fireT<=0){
     if (c.item==='BOOST'||c.item==='MINA'||c.item==='SHOCKWAVE') fire=0; else for (var k=0;k<world.cars.length;k++){ var o=world.cars[k]; if(o===c||sameTeam(c,o)) continue; var ox=o.x-c.x, oz=o.z-c.z, d=Math.sqrt(ox*ox+oz*oz); if(d<70 && Math.abs(wrapA(Math.atan2(ox,oz)-c.h))<0.12){ fire=(rnd()<.9?0:(rnd()<.5?-.22:.22)); break; } }
-  if(fire!==null)c.fireT=(1+rnd()*2)/.85;
+  if(fire!==null)c.fireT=(1+rnd()*2)/(c.teamColor===0x16f5e5?.70:.85);
   } }
   return { steer:clamp(-diff*2.45,-1,1), brake:false, drift:false, fire:fire,holdMine:c.item==='MINA' };
 }
@@ -432,7 +432,7 @@ function stepWorld(world, pinp, dt){
 function newWorld(onl, slot, cnt){
   seed = 7 + Math.floor(Math.random()*1000);
   var w={cars:[],shots:[],mines:[],grenades:[],boxes:[],time:0,fired:null,mined:null,minehit:null};
-  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=(N+FINISH-24)%N; c0.prog=-24; c0.x=P[c0.idx].x+NR[c0.idx].x*la; c0.z=P[c0.idx].z+NR[c0.idx].z*la; c0.y=roadY(c0.idx,la); c0.h=Math.atan2(TN[c0.idx].x,TN[c0.idx].z); w.cars.push(c0); } else {var slots=[0,1,2,3,4,5,6,7];for(var j=slots.length-1;j>0;j--){var pick=Math.floor(rnd()*(j+1)),tmp=slots[j];slots[j]=slots[pick];slots[pick]=tmp;}w.cars.push(makeCar(8,false));for(var k=0;k<8;k++){var bot=makeCar(slots[k],true);bot.teamColor=[0xff2020,0xffd323,0x16f5e5][k%3];w.cars.push(bot);}}
+  if (onl){ var c0=makeCar(0,false), la=clamp(((slot||0)-((cnt||1)-1)/2)*4.5,-7,7); c0.idx=(N+FINISH-24)%N; c0.prog=-24; c0.x=P[c0.idx].x+NR[c0.idx].x*la; c0.z=P[c0.idx].z+NR[c0.idx].z*la; c0.y=roadY(c0.idx,la); c0.h=Math.atan2(TN[c0.idx].x,TN[c0.idx].z); w.cars.push(c0); } else {var slots=[0,1,2,3,4,5,6,7];for(var j=slots.length-1;j>0;j--){var pick=Math.floor(rnd()*(j+1)),tmp=slots[j];slots[j]=slots[pick];slots[pick]=tmp;}w.cars.push(makeCar(8,false));for(var k=0;k<8;k++){var bot=makeCar(slots[k],true);bot.teamColor=[0xff2020,0xffd323,0x16f5e5][k%3];if(bot.teamColor===0x16f5e5)bot.skill*=.94;w.cars.push(bot);}}
   w.player=w.cars[0];
   [55,105,155,205,255,310,365,420,475,530].forEach(function(ix){ [-5,0,5].forEach(function(l){ w.boxes.push({x:P[ix].x+NR[ix].x*l,z:P[ix].z+NR[ix].z*l,y:roadY(ix,l),t:0}); }); });
   return w;
@@ -1095,7 +1095,7 @@ var tvCode=new URLSearchParams(location.search).get('tv'),tvHost=/^[a-f0-9]{16}$
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v122', VERSION_NOTE='Clean HUD and tougher racing'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
+var VERSION='v123', VERSION_NOTE='Less dominant friendly bots'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
