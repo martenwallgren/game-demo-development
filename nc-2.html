@@ -291,13 +291,13 @@ function stepCar(c, inp, dt, world){
   c.visualSteer=c.spin>0?0:clamp(inp.steer||0,-1,1);if(c.shotFlip>0)c.shotFlip=Math.max(0,c.shotFlip-dt);if(c.mineFlip>0)c.mineFlip=Math.max(0,c.mineFlip-dt);
   if (c.spin>0){ c.spin-=dt; if(c.shotFlip>0||c.shotStartV!==undefined){c.v=(c.shotStartV||0)*(.30+.70*Math.pow(clamp(c.shotFlip/1.25,0,1),1.5));if(c.shotFlip<=0)delete c.shotStartV;}else c.v += (0-c.v)*2.1*dt; c.drift=0; c.charge=0; c.driftSteerDir=0; }
   else {
-    var driftSpeed=c.drift?Math.min(1,(c.driftTime||0)/1.2)*12:0;
-    var boostTarget=c.boost>0?1:0;
+    var driftSpeed=c.drift?Math.min(1,(c.driftTime||0)/1.2)*3:0;
+    var boostTarget=c.boost>0?1:0;c.driftReleaseBoost=Math.max(0,(c.driftReleaseBoost||0)-dt);var releaseBoost=c.driftReleaseBoost>0&&!c.drift;
     c.slipBoost=Math.max(0,(c.slipBoost||0)-dt);var slipTarget=c.slipBoost>0?1:0;c.slipBlend=clamp((c.slipBlend||0)+(slipTarget?dt/1.1:-dt/1.2),0,1);var slipEase=c.slipBlend*c.slipBlend*(3-2*c.slipBlend);
-    c.boostBlend=clamp((c.boostBlend||0)+(boostTarget?dt/0.65:-dt/0.45),0,1);
+    c.boostBlend=clamp((c.boostBlend||0)+(boostTarget?dt/(releaseBoost?.22:.65):-dt/0.45),0,1);
     var boostEase=c.boostBlend*c.boostBlend*(3-2*c.boostBlend);
     c.driftSpeedBlend=(c.driftSpeedBlend||0)+(driftSpeed-(c.driftSpeedBlend||0))*(1-Math.exp(-5*dt));
-    var top = (MAXV*(c.isBot?c.skill:1)*(1+(c.catchup||0)) + Math.max(c.driftSpeedBlend,18*boostEase,30*slipEase))*speedPercent/100;
+    var top = (MAXV*(c.isBot?c.skill:1)*(1+(c.catchup||0)) + Math.max(c.driftSpeedBlend,(releaseBoost?28:18)*boostEase,30*slipEase))*speedPercent/100;
     if(c.shockTime>0)top*=1.5;
     var help=!c.isBot&&!weaponLab&&!inp.drift&&!c.drift&&c.hop<=.04&&c.hopV<=0?clamp(tune.assist,0,1):0;
     var lookSteps=Math.max(3,Math.min(24,Math.round(c.v*.35/SEG))), ahead=(c.idx+lookSteps)%N;
@@ -313,7 +313,7 @@ function stepCar(c, inp, dt, world){
     if (c.drift){
       if (!inp.drift || c.v<12){
         var held=c.driftTime||0;
-        if(held>=0.5){ c.boostColor=driftColor(c); var earned=Math.min(4.5,0.5+held*0.65+Math.min(2.8,c.charge)*0.45); c.boost=Math.max(c.boost,earned); }
+        if(!inp.drift&&held>=0.5){ c.boostColor=driftColor(c); var earned=Math.min(4.5,0.5+held*0.65+Math.min(2.8,c.charge)*0.45); c.boost=Math.max(c.boost,earned);c.driftReleaseBoost=earned; }
         c.drift=0; c.charge=0; c.exitDrift=c.isBot?0.22:tune.exit; c.exitRate=c.lastTurnRate||0; rate = (c.isBot?1.75:tune.normal)*inp.steer;
       } else { var into=clamp(inp.steer*c.drift,-1,1); var steerDir=Math.abs(inp.steer)>0.28?(inp.steer>0?1:-1):0; if(steerDir && c.driftSteerDir && steerDir!==c.driftSteerDir){ c.driftSwitches++; c.charge=Math.min(2.8,c.charge+0.48); } if(steerDir) c.driftSteerDir=steerDir; c.charge=Math.min(2.8,c.charge+dt*0.10); rate = c.drift*(0.68+0.78*into)*(c.isBot?1:tune.drift); }
     } else rate = (c.hop>0.04||c.hopV>0?(c.isBot?2.45:tune.hop):(c.isBot?1.75:tune.normal))*inp.steer;
@@ -1104,7 +1104,7 @@ var tvCode=new URLSearchParams(location.search).get('tv'),tvHost=/^[a-f0-9]{16}$
 }
 function digitalLapText(str){var map={V:[1,2,7,10],A:[0,1,2,3,4,5],R:[0,1,2,3,4,11], '2':[0,2,3,4,6],'3':[0,2,3,5,6],'/':[8,9]};var seg=[[8,4,32,4],[4,8,4,23],[36,8,36,23],[8,27,32,27],[4,31,4,46],[36,31,36,46],[8,50,32,50],[4,31,20,50],[20,27,36,4],[4,50,20,27],[36,31,20,50],[20,27,36,50]];return '<svg viewBox="0 0 '+(str.length*48)+' 56" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 7px #16f5e5)" aria-label="'+str+'">'+str.split('').map(function(ch,i){return '<g transform="translate('+(i*48)+',0)">'+(map[ch]||[]).map(function(k){var p=seg[k];return '<path d="M'+p[0]+' '+p[1]+'L'+p[2]+' '+p[3]+'" stroke="#39ffe7" stroke-width="5" stroke-linecap="square"/>';}).join('')+'</g>';}).join('')+'</svg>';}
 function setStartNumber(n){var el=document.getElementById('startNumber'), segs={3:[0,2,3,5,6],2:[0,2,3,4,6],1:[2,5]};if(!segs[n]){el.textContent=n;return;}var paths=["8,0 42,0 48,5 42,10 8,10 2,5","0,8 5,13 5,34 0,39 -5,34 -5,13","50,8 55,13 55,34 50,39 45,34 45,13","8,36 42,36 48,41 42,46 8,46 2,41","0,44 5,49 5,70 0,75 -5,70 -5,49","50,44 55,49 55,70 50,75 45,70 45,49","8,72 42,72 48,77 42,82 8,82 2,77"];el.innerHTML='<svg viewBox="-8 -4 66 90" style="height:1em;width:auto;display:block;filter:drop-shadow(0 0 8px #16f5e5)" aria-label="'+n+'">'+paths.map(function(p,i){return '<polygon points="'+p+'" fill="'+(segs[n].indexOf(i)>=0?'#39ffe7':'#102b30')+'"/>';}).join('')+'</svg>';}
-var VERSION='v131', VERSION_NOTE='Less drift smoke and quick rear emblem flash'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
+var VERSION='v132', VERSION_NOTE='Drift boost concentrated on release'; document.getElementById('ver').textContent=VERSION+' · '+VERSION_NOTE; document.getElementById('ver2').textContent=VERSION+' · '+VERSION_NOTE;
 // rear view while the item button is held, mirrored like a real mirror
 var mirEl=document.getElementById('mirror'), mirR=null, mirCam=new THREE.PerspectiveCamera(62,300/104,0.5,3000);
 function drawMirror(pl){
